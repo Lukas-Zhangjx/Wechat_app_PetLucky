@@ -1,10 +1,11 @@
-# 爪爪运 · 项目规范
+# 我的小宠运势 · 项目规范
 
 ## 项目信息
-- **产品名称**：爪爪运（宠物玄学算命微信小程序）
+- **产品名称**：我的小宠运势（宠物玄学算命微信小程序）
 - **框架**：原生微信小程序，JavaScript ES6+，不使用 TypeScript / uni-app / Taro
 - **样式**：WXSS + CSS 变量，不引入第三方 UI 框架
-- **AI 调用**：通过微信云函数 `aiProxy` 中转，前端绝不持有 API Key
+- **AI 调用**：前端通过 `wx.request()` 直接调 DeepSeek API（`api.deepseek.com`），API Key 存于 `miniprogram/utils/env.js`（`.gitignore` 排除，不进 git）；云函数 `aiProxy` 仅用于次数校验、存档、历史记录查询
+- **生产域名白名单**：`https://api.deepseek.com` 必须加入微信公众平台 → 开发设置 → request 合法域名
 - **后端**：微信云开发（CloudBase），无独立服务器
 - **数据存储**：云数据库（`user_usage`、`fortune_records`）+ 本地 `wx.storage` 缓存
 
@@ -160,7 +161,7 @@ git push
 - `chore` 构建/依赖/配置
 - `perf` 性能优化
 
-**scope（爪爪运专用）：**
+**scope（小宠运势专用）：**
 `ai` / `cloud` / `upload` / `result` / `fortune-sign` / `my` / `index` / `ui` / `prompt`
 
 **合格示例：**
@@ -193,7 +194,7 @@ feat(prompt): 新增喵仙道人对柴犬品种的差异化毒舌描述
 | 直接 commit 到 `main` | 污染稳定版本，无法回滚单个功能 |
 | 功能未完成就合并 | 破坏 main 可用性 |
 | page 层直接操作 storage | key 散落，难以维护 |
-| 前端代码中出现 `QWEN_API_KEY` | 严重安全风险，key 会泄露到客户端 |
+| 将 `DEEPSEEK_API_KEY` 硬编码进非 `env.js` 的文件或提交至 git | 严重安全风险；key 只能存于 `env.js`（已 `.gitignore`） |
 | `var` | 作用域问题 |
 | 裸 Promise 无错误处理 | 静默失败，用户看不到错误 |
 | 魔法数字/字符串（如直接写 `5`） | 提取至常量，集中管理 |
