@@ -11,6 +11,9 @@
 
 ### 优化
 - 小程序名称统一为「我的小宠运势」，适配个人主体备案要求（app.json、页面文案、AI prompt、文档全量替换）
+- 主包体积 3.7M → 1.4M，通过开发者工具「主包尺寸 < 1.5M」检查：
+  - 删除未被引用的字体 `huangyou.woff2`(1.7M)、`huangyou-b64.js`(237K)、`huangyou-sub.woff2`(178K)、`kuaile-sub.woff2`(83K)，实际仅 `kuaile-b64.js` 经 `wx.loadFontFace` 注入
+  - 删除未被引用的图片 `pet_cat.jpg`、`pet_dog.jpg`、`wizard_dog.png`
 
 ### 修复
 - 修正 `banner.png` 失效引用：v1.0.1 压缩图片时该文件已删除，但 `select-pet` 页 banner 与结果页分享卡片封面仍指向它，导致选择宠物页显示破图、分享卡片无封面
