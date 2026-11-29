@@ -399,3 +399,14 @@
   gap: 8rpx;
 }
 .picker-arrow { color: var(--color-text-sub); font-size: 32rpx; }
+
+/* ===== 版本号 ===== */
+.version-section {
+  padding: 0 40rpx 48rpx;
+  text-align: center;
+}
+.version-text {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  letter-spacing: 1rpx;
+}

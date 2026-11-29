@@ -27,10 +27,14 @@ Page({
     records: [],
     remaining: 5,
     expandedId: null,
+
+    // 当前发布版本号，展示在页面底部便于确认线上版本
+    version: '',
   },
 
   onShow() {
     getApp().loadFont();
+    this.setData({ version: getApp().globalData.version });
     this._loadPets();
     this._loadRecords();
     this._loadUsage();

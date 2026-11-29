@@ -125,6 +125,11 @@
     </button>
   </view>
 
+  <!-- ===== 版本号 ===== -->
+  <view class="version-section">
+    <text class="version-text">v{{version}}</text>
+  </view>
+
   <!-- ===== 添加/编辑宠物 底部弹窗 ===== -->
   <view class="modal-overlay" wx:if="{{showPetForm}}" bindtap="onClosePetForm">
     <view class="modal-sheet" catchtap="noop">
