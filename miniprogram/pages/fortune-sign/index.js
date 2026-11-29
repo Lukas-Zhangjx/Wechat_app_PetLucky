@@ -81,6 +81,7 @@ Page({
     setTimeout(() => this.setData({ shakeAnim: false }), 800);
   },
 
+  /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {
     return {
       title: '🌿 今日灵签，看看毛孩子的运势如何～',

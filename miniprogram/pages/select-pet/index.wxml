@@ -2,7 +2,7 @@
 
   <!-- 插画 Banner：展示演示图原画 -->
   <view class="sp-banner">
-    <image class="sp-banner-img" src="/images/banner.png" mode="aspectFill"></image>
+    <image class="sp-banner-img" src="/images/banner.jpg" mode="aspectFill"></image>
     <!-- 底部渐变遮罩，让图与背景自然融合 -->
     <view class="sp-banner-fade"></view>
     <!-- 标题叠在图片上方底部 -->

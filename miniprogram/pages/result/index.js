@@ -276,6 +276,7 @@ Page({
     if (line) ctx.fillText(line, x, curY);
   },
 
+  /** 分享结果页：标题带上宠物名与命格，落地到首页 */
   onShareAppMessage() {
     const { result, petName, petEmoji } = this.data;
     const rarity = result?.rarity || '';
@@ -283,7 +284,7 @@ Page({
     return {
       title: `${petEmoji}${petName} 测出了${rarity ? '【' + rarity + '】' : ''}命格：${fortuneType}！快来测测你的毛孩子～`,
       path: '/pages/index/index',
-      imageUrl: '/images/banner.png',  // 分享卡片封面图
+      imageUrl: '/images/banner.jpg',  // 分享卡片封面图
     };
   },
 });

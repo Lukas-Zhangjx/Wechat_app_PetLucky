@@ -227,6 +227,7 @@ Page({
     wx.switchTab({ url: '/pages/index/index' });
   },
 
+  /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {
     return {
       title: '🐾 测测你家毛孩子的玄学命格！',
