@@ -6,7 +6,7 @@
       <text class="bubble-text">来来来……本仙掐指一算</text>
       <text class="bubble-tail">▼</text>
     </view>
-    <image class="master-img" src="/images/role.png" mode="aspectFit"></image>
+    <image class="master-img" src="/images/role.jpg" mode="aspectFit"></image>
     <text class="master-title">{{petEmoji}} {{petName}}，要算哪般？</text>
     <text class="master-sub">本仙日理万机，你只能选一个</text>
   </view>

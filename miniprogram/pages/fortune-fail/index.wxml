@@ -10,7 +10,7 @@
   <view class="cat-wrap">
     <view class="cat-halo"></view>
     <view class="cat-body">
-      <image class="cat-img" src="/images/role.png" mode="aspectFit"></image>
+      <image class="cat-img" src="/images/role.jpg" mode="aspectFit"></image>
     </view>
     <!-- 愤怒小星星 -->
     <text class="anger-star a1">💢</text>

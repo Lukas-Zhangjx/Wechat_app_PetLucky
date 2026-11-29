@@ -14,6 +14,9 @@
 - 主包体积 3.7M → 1.4M，通过开发者工具「主包尺寸 < 1.5M」检查：
   - 删除未被引用的字体 `huangyou.woff2`(1.7M)、`huangyou-b64.js`(237K)、`huangyou-sub.woff2`(178K)、`kuaile-sub.woff2`(83K)，实际仅 `kuaile-b64.js` 经 `wx.loadFontFace` 注入
   - 删除未被引用的图片 `pet_cat.jpg`、`pet_dog.jpg`、`wizard_dog.png`
+  - 8 张 PNG 转为 JPG：这些图的透明通道实测 0 个透明像素，白白多存一个通道；按 PSNR ≥ 40dB 逐张调质量，图片目录 944K → 244K
+  - 启用 `lazyCodeLoading: requiredComponents`（组件按需注入）
+  - 删除残留模板文件 `miniprogram/project.config.json`（appid 仍为 `YOUR_APPID_HERE`，且会被打进包体）
 
 ### 修复
 - 修正 `banner.png` 失效引用：v1.0.1 压缩图片时该文件已删除，但 `select-pet` 页 banner 与结果页分享卡片封面仍指向它，导致选择宠物页显示破图、分享卡片无封面
