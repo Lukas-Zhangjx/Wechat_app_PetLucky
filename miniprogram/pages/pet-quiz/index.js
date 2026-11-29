@@ -170,4 +170,11 @@ Page({
       url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}&skipPhoto=1`,
     });
   },
+
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子的玄学命格！',
+      path: '/pages/index/index',
+    };
+  },
 });

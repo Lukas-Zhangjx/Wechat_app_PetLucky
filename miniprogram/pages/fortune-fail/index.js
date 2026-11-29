@@ -44,4 +44,11 @@ Page({
     // 返回到首页
     wx.reLaunch({ url: '/pages/index/index' });
   },
+
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子的玄学命格！',
+      path: '/pages/index/index',
+    };
+  },
 });

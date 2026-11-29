@@ -227,6 +227,13 @@ Page({
     wx.switchTab({ url: '/pages/index/index' });
   },
 
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子的玄学命格！',
+      path: '/pages/index/index',
+    };
+  },
+
   _formatDate(ts) {
     if (!ts) return '';
     const d = new Date(ts);

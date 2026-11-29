@@ -80,4 +80,11 @@ Page({
     this.setData({ shakeAnim: true });
     setTimeout(() => this.setData({ shakeAnim: false }), 800);
   },
+
+  onShareAppMessage() {
+    return {
+      title: '🌿 今日灵签，看看毛孩子的运势如何～',
+      path: '/pages/index/index',
+    };
+  },
 });

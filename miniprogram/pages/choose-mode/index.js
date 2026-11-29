@@ -31,4 +31,11 @@ Page({
       url: `/pages/pet-quiz/index?type=${petType.id}&mode=destiny`,
     });
   },
+
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子的玄学命格！',
+      path: '/pages/index/index',
+    };
+  },
 });
