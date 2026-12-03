@@ -23,7 +23,7 @@ Page({
     ageOptions: AGE_OPTIONS,
     petTypeOptions: [],
 
-    // ===== 算命记录 =====
+    // ===== 解读记录 =====
     records: [],
     remaining: 5,
     expandedId: null,
@@ -176,7 +176,7 @@ Page({
     });
   },
 
-  // 从档案直接进入算命（跳过填写表单）
+  // 从档案直接进入解读（跳过填写表单）
   onStartFortuneFromPet(e) {
     const { id } = e.currentTarget.dataset;
     const pet = this.data.pets.find(p => p.id == id);
@@ -194,7 +194,7 @@ Page({
     });
   },
 
-  // ──────── 算命记录 ────────
+  // ──────── 解读记录 ────────
 
   async _loadRecords() {
     try {
@@ -234,7 +234,7 @@ Page({
   /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {
     return {
-      title: '🐾 测测你家毛孩子的玄学命格！',
+      title: '🐾 测测你家毛孩子是什么性格！',
       path: '/pages/index/index',
     };
   },

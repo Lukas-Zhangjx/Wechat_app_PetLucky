@@ -8,7 +8,7 @@
     <!-- 标题叠在图片上方底部 -->
     <view class="sp-banner-header">
       <text class="sp-title">选择宠物类型</text>
-      <text class="sp-sub">选择TA的类型，开始算命吧 📜</text>
+      <text class="sp-sub">选择TA的类型，开始解读吧 📜</text>
     </view>
   </view>
 
@@ -30,6 +30,6 @@
   </view>
 
   <view class="hint">
-    <text class="hint-text">🐾 不同宠物有不同的算命方式哦～</text>
+    <text class="hint-text">🐾 不同宠物有不同的解读方式哦～</text>
   </view>
 </view>

@@ -73,7 +73,7 @@
         bindtap="onSubmit"
         disabled="{{submitDisabled}}"
       >
-        开始算命 📜
+        开始解读 📜
       </button>
     </view>
 

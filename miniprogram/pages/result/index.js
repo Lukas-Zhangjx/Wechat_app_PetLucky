@@ -147,7 +147,7 @@ Page({
         ctx.fillText('🐾 我的小宠运势', W / 2, 80);
         ctx.font = `26px sans-serif`;
         ctx.fillStyle = '#B08050';
-        ctx.fillText('宠物玄学命格解读', W / 2, 122);
+        ctx.fillText('宠物趣味性格解读', W / 2, 122);
 
         // ── 稀有度 badge ──
         const BADGE_BG = { SSR: '#F5A623', SR: '#9B72D4', R: '#8B9DAF' };
@@ -187,7 +187,7 @@ Page({
           ctx.fillStyle = '#9A7040';
           ctx.font = `26px sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText('扫码给你的宠物算命 👇', W / 2, 800);
+          ctx.fillText('扫码给你的宠物测一测 👇', W / 2, 800);
 
           // 尝试加载 QR 码
           const qrImg = canvas.createImage();

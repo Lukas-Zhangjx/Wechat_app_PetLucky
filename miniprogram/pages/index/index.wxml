@@ -55,7 +55,7 @@
     <!-- Banner：插画铺满，标题叠加在上方 -->
     <view class="banner">
       <view class="banner-header">
-        <text class="banner-app-name">宠物玄学小程序</text>
+        <text class="banner-app-name">宠物趣味性格测试</text>
         <text class="banner-tagline">🐾 看看毛孩子的命运小秘密</text>
       </view>
       <image class="banner-img" src="/images/banner.jpg" mode="aspectFill"></image>

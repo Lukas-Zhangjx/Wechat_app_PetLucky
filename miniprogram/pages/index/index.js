@@ -1,6 +1,6 @@
 const PET_SHORTCUTS = [
-  { id: 'dog',    name: '狗狗', method: '鼻纹算命', emoji: '🐶' },
-  { id: 'cat',    name: '猫咪', method: '肉垫占卜', emoji: '🐱' },
+  { id: 'dog',    name: '狗狗', method: '鼻纹解读', emoji: '🐶' },
+  { id: 'cat',    name: '猫咪', method: '肉垫解读', emoji: '🐱' },
   { id: 'rabbit', name: '兔子', method: '耳朵运势', emoji: '🐰' },
   { id: 'small',  name: '小宠', method: '综合测算', emoji: '🐹' },
 ];
@@ -57,7 +57,7 @@ Page({
   /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {
     return {
-      title: '🐾 测测你家毛孩子的玄学命格！',
+      title: '🐾 测测你家毛孩子是什么性格！',
       path: '/pages/index/index',
     };
   },

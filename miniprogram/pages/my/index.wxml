@@ -4,7 +4,7 @@
   <view class="top-bar">
     <view class="top-bar-left">
       <text class="top-title">🐾 我的</text>
-      <text class="top-sub">宠物档案 & 算命记录</text>
+      <text class="top-sub">宠物档案 & 解读记录</text>
     </view>
     <view class="usage-badge">
       <text class="usage-label">今日剩余</text>
@@ -32,7 +32,7 @@
             {{item.petBreed || item.typeName}}{{item.petColor ? ' · ' + item.petColor : ''}}
           </text>
           <view class="pet-fortune-btn" data-id="{{item.id}}" bindtap="onStartFortuneFromPet">
-            算命 ✨
+            测一测 ✨
           </view>
           <view class="pet-card-tools">
             <view class="pet-tool-btn" data-id="{{item.id}}" bindtap="onEditPet">✏️</view>
@@ -46,15 +46,15 @@
     <view class="pets-empty" wx:else bindtap="onAddPet">
       <text class="pets-empty-icon">+</text>
       <text class="pets-empty-text">绑定你的第一只宠物</text>
-      <text class="pets-empty-sub">算命时一键加载，再也不用重复填写</text>
+      <text class="pets-empty-sub">解读时一键加载，再也不用重复填写</text>
     </view>
   </view>
 
   <view class="section-divider"></view>
 
-  <!-- ===== 算命记录 section ===== -->
+  <!-- ===== 解读记录 section ===== -->
   <view class="section-header section-header--records">
-    <text class="section-title">📜 算命记录</text>
+    <text class="section-title">📜 解读记录</text>
   </view>
 
   <!-- 有记录 -->
@@ -108,9 +108,9 @@
   <!-- 无记录 -->
   <view class="records-empty" wx:else>
     <text class="empty-emoji">📜</text>
-    <text class="empty-title">还没有算命记录</text>
+    <text class="empty-title">还没有解读记录</text>
     <text class="empty-sub">去给毛孩子算一卦吧～</text>
-    <button class="btn-primary go-btn" bindtap="onGoFortune">开始算命 ✨</button>
+    <button class="btn-primary go-btn" bindtap="onGoFortune">开始测一测 ✨</button>
   </view>
 
   <!-- ===== 意见反馈 ===== -->
