@@ -298,7 +298,7 @@ const PET_TYPES = [
   {
     id: 'cat',
     name: '猫咪',
-    method: '肉垫解读',
+    method: '肉垫运势',
     desc: '通过肉垫纹路读取性格密码',
     emoji: '🐱',
     img: '/images/pet_cat.jpg',

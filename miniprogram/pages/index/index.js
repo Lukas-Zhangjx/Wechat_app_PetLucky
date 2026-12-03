@@ -1,6 +1,6 @@
 const PET_SHORTCUTS = [
   { id: 'dog',    name: '狗狗', method: '鼻纹解读', emoji: '🐶' },
-  { id: 'cat',    name: '猫咪', method: '肉垫解读', emoji: '🐱' },
+  { id: 'cat',    name: '猫咪', method: '肉垫运势', emoji: '🐱' },
   { id: 'rabbit', name: '兔子', method: '耳朵运势', emoji: '🐰' },
   { id: 'small',  name: '小宠', method: '综合测算', emoji: '🐹' },
 ];
