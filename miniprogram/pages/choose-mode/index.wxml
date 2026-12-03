@@ -3,7 +3,7 @@
   <!-- 顶部喵仙道人区域 -->
   <view class="master-area">
     <view class="master-bubble">
-      <text class="bubble-text">来来来……本仙掐指一算</text>
+      <text class="bubble-text">来来来……本仙仔细端详</text>
       <text class="bubble-tail">▼</text>
     </view>
     <image class="master-img" src="/images/role.jpg" mode="aspectFit"></image>
@@ -20,7 +20,7 @@
         <text class="mode-big-emoji">🎋</text>
         <text class="mode-card-title">今日吉凶</text>
         <text class="mode-card-tag">日常必测</text>
-        <text class="mode-card-desc">今天零食运如何？\n铲屎官会不会对你更温柔？\n出门会踩屎吗？\n\n本仙掐指一算，今日宜忌统统给你开示！</text>
+        <text class="mode-card-desc">今天零食运如何？\n铲屎官会不会对你更温柔？\n出门会踩屎吗？\n\n本仙仔细端详，今日建议统统告诉你！</text>
         <view class="mode-card-btn">就算这个 →</view>
       </view>
     </view>

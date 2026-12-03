@@ -29,7 +29,7 @@
 
   <!-- 正文 -->
   <view class="content-card">
-    <text class="content-text">本仙掐指算了七七四十九遍</text>
+    <text class="content-text">本仙盯着看了七七四十九遍</text>
     <text class="content-text">这次竟然……没算出来？！</text>
     <view class="divider-dotted"></view>
     <text class="content-sub">（肯定是宇宙信号太差，绝对不是本仙的问题）</text>

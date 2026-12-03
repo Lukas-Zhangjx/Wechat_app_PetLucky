@@ -36,7 +36,7 @@
         bindtap="onDrawSign"
       >
         <text class="draw-btn-icon">{{isDrawing ? '✨' : '🪄'}}</text>
-        <text class="draw-btn-text">{{isDrawing ? '天机流转中…' : '求  签'}}</text>
+        <text class="draw-btn-text">{{isDrawing ? '签筒摇动中…' : '求  签'}}</text>
       </view>
 
     </view>

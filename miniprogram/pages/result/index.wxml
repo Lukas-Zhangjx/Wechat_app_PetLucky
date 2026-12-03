@@ -116,9 +116,9 @@
     <!-- ===== 命格解读内容 ===== -->
     <block wx:else>
 
-      <!-- 性格命理 -->
+      <!-- 性格解读 -->
       <view class="card destiny-card">
-        <text class="card-title">🌟 天生命理</text>
+        <text class="card-title">🌟 天生性格</text>
         <text class="destiny-text">{{result.character_reading}}</text>
       </view>
 
@@ -164,9 +164,9 @@
         <text class="destiny-text bond-text">{{result.bond_with_owner}}</text>
       </view>
 
-      <!-- 命理总签 -->
+      <!-- 性格总结 -->
       <view class="card sign-result-card">
-        <text class="sign-title">📜 命理总签</text>
+        <text class="sign-title">📜 性格总结</text>
         <text class="sign-content">{{result.fortune_sign}}</text>
       </view>
 

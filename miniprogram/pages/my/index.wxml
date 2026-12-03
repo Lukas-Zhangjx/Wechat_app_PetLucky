@@ -32,7 +32,7 @@
             {{item.petBreed || item.typeName}}{{item.petColor ? ' · ' + item.petColor : ''}}
           </text>
           <view class="pet-fortune-btn" data-id="{{item.id}}" bindtap="onStartFortuneFromPet">
-            测一测 ✨
+            测一下 ✨
           </view>
           <view class="pet-card-tools">
             <view class="pet-tool-btn" data-id="{{item.id}}" bindtap="onEditPet">✏️</view>
@@ -109,8 +109,8 @@
   <view class="records-empty" wx:else>
     <text class="empty-emoji">📜</text>
     <text class="empty-title">还没有解读记录</text>
-    <text class="empty-sub">去给毛孩子算一卦吧～</text>
-    <button class="btn-primary go-btn" bindtap="onGoFortune">开始测一测 ✨</button>
+    <text class="empty-sub">去给毛孩子测一下吧～</text>
+    <button class="btn-primary go-btn" bindtap="onGoFortune">开始测一下 ✨</button>
   </view>
 
   <!-- ===== 意见反馈 ===== -->

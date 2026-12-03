@@ -64,7 +64,7 @@
     <!-- CTA 按钮 -->
     <view class="cta-wrap">
       <button class="btn-primary cta-btn" bindtap="onStartFortune">
-        ✦ 开始为TA算一卦 ✦
+        ✦ 开始为TA测一下 ✦
       </button>
     </view>
 
