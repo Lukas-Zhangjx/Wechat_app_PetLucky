@@ -410,3 +410,16 @@
   color: var(--color-text-light);
   letter-spacing: 1rpx;
 }
+
+/* ===== 记录详情：天赋优势 ===== */
+.detail-strengths {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin: 16rpx 0;
+}
+.detail-strength-item {
+  font-size: 24rpx;
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}

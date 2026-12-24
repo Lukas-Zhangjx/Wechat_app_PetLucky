@@ -6,7 +6,6 @@ const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5�
 Page({
   data: {
     petType: 'dog',
-    mode: 'daily',
 
     // ===== Step 0：基本信息 =====
     showForm: true,
@@ -34,7 +33,6 @@ Page({
   onLoad(options) {
     getApp().loadFont?.();
     const petType = options.type || 'dog';
-    const mode = options.mode || 'daily';
     const questions = getRandomQuestions(petType, 10);
 
     // 检查同类已保存宠物，用于快速加载
@@ -45,7 +43,7 @@ Page({
       const info = getApp().globalData.petInfo || {};
       const ageIdx = AGE_OPTIONS.indexOf(info.petAge || '');
       this.setData({
-        petType, mode, questions, savedPets,
+        petType, questions, savedPets,
         showForm: false,
         petName:   info.petName   || '',
         petGender: info.petGender || '',
@@ -56,7 +54,7 @@ Page({
         ageIndex:  ageIdx >= 0 ? ageIdx : 0,
       });
     } else {
-      this.setData({ petType, mode, questions, savedPets });
+      this.setData({ petType, questions, savedPets });
     }
   },
 
@@ -143,31 +141,31 @@ Page({
   },
 
   onStartFortune() {
-    const { petType, mode, petName, answers } = this.data;
+    const { petType, petName, answers } = this.data;
     this._savePetInfo();
     getApp().globalData.quizAnswers = answers;
     wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}`,
+      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}`,
     });
   },
 
   // 测试中途跳过 → 不带答案，正常上传照片
   onSkip() {
-    const { petType, mode, petName } = this.data;
+    const { petType, petName } = this.data;
     this._savePetInfo();
     getApp().globalData.quizAnswers = null;
     wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}`,
+      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}`,
     });
   },
 
   // 测试完成后跳过照片 → 带着答案，自动跳过上传直接算
   onSkipPhoto() {
-    const { petType, mode, petName, answers } = this.data;
+    const { petType, petName, answers } = this.data;
     this._savePetInfo();
     getApp().globalData.quizAnswers = answers;
     wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}&skipPhoto=1`,
+      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}&skipPhoto=1`,
     });
   },
 

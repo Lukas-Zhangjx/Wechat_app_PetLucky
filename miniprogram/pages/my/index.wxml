@@ -86,17 +86,10 @@
         <!-- 展开详情 -->
         <view class="record-detail" wx:if="{{expandedId === item.id}}">
           <view class="divider"></view>
-          <text class="detail-desc">{{item.data.description}}</text>
-          <view class="detail-fortune-row">
-            <text class="detail-label">今日运势</text>
-            <star-rating value="{{item.data.daily_fortune}}" size="small"></star-rating>
-          </view>
-          <view class="detail-fortune-row">
-            <text class="detail-label">🍖 {{item.data.lucky_snack}}</text>
-            <view class="color-row">
-              <view class="color-dot" style="background:{{item.data.lucky_color_hex}}"></view>
-              <text class="detail-label">{{item.data.lucky_color}}</text>
-            </view>
+          <text class="detail-desc">{{item.data.character_reading}}</text>
+          <view class="detail-strengths" wx:if="{{item.data.strengths}}">
+            <text class="detail-label">🌟 天赋优势</text>
+            <text class="detail-strength-item" wx:for="{{item.data.strengths}}" wx:for-item="s" wx:key="*this">· {{s}}</text>
           </view>
           <text class="detail-sign">📜 {{item.data.fortune_sign}}</text>
         </view>

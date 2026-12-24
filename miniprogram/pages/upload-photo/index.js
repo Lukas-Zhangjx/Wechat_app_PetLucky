@@ -19,15 +19,12 @@ Page({
     loading: false,
     remaining: 5,
     submitDisabled: false,
-    fortuneMode: 'daily',
   },
 
   onLoad(options) {
     getApp().loadFont();
     const petType = getPetType(options.type || 'dog');
-    const mode = options.mode || 'daily';
-    const modeLabel = mode === 'destiny' ? '命格解读' : '今日求签';
-    wx.setNavigationBarTitle({ title: `${petType.name} · ${modeLabel}` });
+    wx.setNavigationBarTitle({ title: `${petType.name} · 性格解读` });
 
     // 从上一步（性格测试页）读取已填写的宠物信息
     const petInfo = getApp().globalData.petInfo || {};
@@ -36,7 +33,6 @@ Page({
     const savedPhoto = petInfo.petPhoto || '';
     this.setData({
       petType,
-      fortuneMode: mode,
       petName:      petInfo.petName   || '',
       petGender:    petInfo.petGender || '',
       petBreed:     petInfo.petBreed  || '',
@@ -142,7 +138,7 @@ Page({
   },
 
   async onSubmit() {
-    const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading, fortuneMode } = this.data;
+    const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading } = this.data;
     if (submitDisabled || loading) return;
 
     if (!petName || !petName.trim()) {
@@ -175,7 +171,6 @@ Page({
         petGender,
         petBreed: petBreed.trim(),
         petColor: petColor.trim(),
-        mode: fortuneMode,
         quizAnswers,
       });
       console.log('[Submit] 调用成功', result);
@@ -192,7 +187,6 @@ Page({
         petName,
         petEmoji: petType.emoji,
         petImg: petType.img,
-        mode: fortuneMode,
         userPhoto: resultPhoto,
       };
 

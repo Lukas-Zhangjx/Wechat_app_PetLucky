@@ -5,12 +5,11 @@ const { buildPrompts } = require('./prompts');
 //  callFortune — 直接从客户端调 DeepSeek，绕过云函数 3s 限制
 // ============================================================
 async function callFortune(params) {
-  const { petType, petName, petAge, petGender, petBreed, petColor, mode, quizAnswers } = params;
+  const { petType, petName, petAge, petGender, petBreed, petColor, quizAnswers } = params;
 
   const { system, user } = buildPrompts(
     petType,
-    { petName, petAge, petGender, petBreed, petColor, quizAnswers },
-    mode || 'daily'
+    { petName, petAge, petGender, petBreed, petColor, quizAnswers }
   );
 
   console.log('[DeepSeek] 开始调用，user prompt 前100字:', user.slice(0, 100));
@@ -60,7 +59,7 @@ async function callFortune(params) {
     data: {
       action: 'saveRecord',
       petType, petName, petBreed, petGender,
-      mode: mode || 'daily',
+      mode: 'destiny',
       result: fortuneData,
     },
   }).catch(e => console.warn('[DB] saveRecord failed:', e.message));

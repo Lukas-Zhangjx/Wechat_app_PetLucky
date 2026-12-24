@@ -24,6 +24,19 @@
 ### 移除
 - 删除残留模板文件 `miniprogram/project.config.json`（appid 仍为 `YOUR_APPID_HERE`，且会被打进包体）
 
+### 移除
+- 删除「今日吉凶」(daily) 模式的全部死代码——该模式此前已停用，但代码仍完整保留在包内：
+  - 删除 `pages/choose-mode/` 整页（4 个文件），该页在 `app.json` 注册但无任何入口可达
+  - 删除 `prompts.js` 中的 `DAILY_SYSTEM` / `DAILY_USER`（文件 157 行 → 86 行），`buildPrompts` 去掉 `mode` 参数
+  - 删除结果页的 daily 分支与 `FALLBACK_RESULT.daily`
+  - 拆除 `mode` 在 pet-quiz → upload-photo → api 之间的透传（实际恒为 destiny）
+  - 删除无人使用的 `star-rating` 组件
+
+### 修复
+- 「我的」页展开记录时多处空白：详情区渲染的 `description` / `daily_fortune` / `lucky_snack` / `lucky_color` 均为 daily 模式专属字段，destiny 输出中不存在，导致描述空白、星级为空、色块无色。改为渲染 `character_reading` 与 `strengths`
+- 结果页分享长图的描述行始终为空：同样读取了不存在的 `description`，改为 `character_reading`
+- 修正上一轮替换引入的笔误「对对同族性格看得最准」
+
 ### 已知问题
 - `banner.jpg`(0.65x) 与三张 `example_*.jpg`(0.44x) 在 3x 屏上欠采样发虚。banner 有 1376px 原始素材但构图与线上版不一致，需确认后替换；示例图的原始素材仅 162px，比线上版还小，需重新出图才能解决
 
