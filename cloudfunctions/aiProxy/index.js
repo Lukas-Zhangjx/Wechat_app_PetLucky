@@ -6,7 +6,8 @@ const { buildPrompts } = require('./utils/prompts');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const FREE_LIMIT = 1;
+const BASE_LIMIT = 1;          // 每日基础额度
+const PROFILE_BONUS = 1;       // 完善宠物档案的一次性加成（每周期一次）
 const LIMIT_ENABLED = true;
 const DEEPSEEK_MODEL = 'deepseek-flash';
 const MAX_TOKENS = 2500;
@@ -21,6 +22,11 @@ function getPeriodStart() {
   t12.setHours(12, 0, 0, 0);
   if (now < t12) t12.setDate(t12.getDate() - 1);
   return t12.getTime();
+}
+
+/** 该周期的实际可用额度 = 基础额度 + 已获得的加成 */
+function getEffectiveLimit(doc) {
+  return BASE_LIMIT + (doc?.bonus || 0);
 }
 
 /** 读取当前周期的用量文档，不存在返回 null */
@@ -81,9 +87,12 @@ async function handleCheckUsage(openid) {
   if (!LIMIT_ENABLED) return { remaining: 99 };
   try {
     const doc = await getUsageDoc(openid);
-    return { remaining: Math.max(0, FREE_LIMIT - (doc?.count || 0)) };
+    return {
+      remaining: Math.max(0, getEffectiveLimit(doc) - (doc?.count || 0)),
+      bonusClaimed: Boolean(doc?.bonus),
+    };
   } catch (e) {
-    return { remaining: FREE_LIMIT };
+    return { remaining: BASE_LIMIT, bonusClaimed: false };
   }
 }
 
@@ -102,7 +111,7 @@ async function handleFortune(openid, event) {
   let usageDoc = null;
   if (LIMIT_ENABLED) {
     usageDoc = await getUsageDoc(openid);
-    if ((usageDoc?.count || 0) >= FREE_LIMIT) {
+    if ((usageDoc?.count || 0) >= getEffectiveLimit(usageDoc)) {
       return { ok: false, code: 'LIMIT_EXCEEDED', message: '今日次数已用完' };
     }
   }
@@ -160,7 +169,38 @@ async function handleFortune(openid, event) {
   }).catch(e => console.error('Save record failed:', e.message));
 
   const used = (usageDoc?.count || 0) + 1;
-  return { ok: true, result, remaining: Math.max(0, FREE_LIMIT - used) };
+  return { ok: true, result, remaining: Math.max(0, getEffectiveLimit(usageDoc) - used) };
+}
+
+/**
+ * 入参：{ pet: { petName, petGender, petBreed, petColor, petAge, petPhoto } }
+ * 返回：{ ok, granted, remaining, reason }
+ * 档案存于客户端本地，云端无法直接读取，因此由客户端提交字段、云端校验完整性后记账。
+ * 每个周期只发放一次，重复调用幂等。
+ */
+async function handleClaimProfileBonus(openid, event) {
+  const pet = event.pet || {};
+  const filled = ['petName', 'petGender', 'petBreed', 'petColor', 'petAge', 'petPhoto']
+    .every(k => String(pet[k] || '').trim() !== '');
+  if (!filled) return { ok: false, granted: false, reason: 'INCOMPLETE' };
+
+  const doc = await getUsageDoc(openid);
+  if (doc?.bonus) {
+    return { ok: true, granted: false, reason: 'ALREADY_CLAIMED',
+             remaining: Math.max(0, getEffectiveLimit(doc) - (doc.count || 0)) };
+  }
+
+  if (doc) {
+    await db.collection('user_usage').doc(doc._id).update({
+      data: { bonus: PROFILE_BONUS, updated_at: Date.now() },
+    });
+  } else {
+    await db.collection('user_usage').add({
+      data: { openid, count: 0, bonus: PROFILE_BONUS, reset_at: getPeriodStart(), updated_at: Date.now() },
+    });
+  }
+  const used = doc?.count || 0;
+  return { ok: true, granted: true, remaining: BASE_LIMIT + PROFILE_BONUS - used };
 }
 
 /** 返回该用户最近 20 条记录 */
@@ -189,6 +229,13 @@ exports.main = async (event) => {
         return { ok: false, code: 'AI_FAILED', message: e.message };
       }
     case 'checkUsage': return handleCheckUsage(OPENID);
+    case 'claimProfileBonus':
+      try {
+        return await handleClaimProfileBonus(OPENID, event);
+      } catch (e) {
+        console.error('[claimProfileBonus] failed:', e.message);
+        return { ok: false, granted: false, reason: 'ERROR' };
+      }
     case 'getRecords': return handleGetRecords(OPENID);
     default:           return { ok: false, code: 'UNKNOWN_ACTION', message: '未知操作' };
   }

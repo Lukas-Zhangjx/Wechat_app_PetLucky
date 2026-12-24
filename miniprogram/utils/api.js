@@ -28,9 +28,18 @@ async function checkUsage() {
   return callAiProxy({ action: 'checkUsage' });
 }
 
+/**
+ * 提交完整宠物档案换取当日额度加成，每日仅一次。
+ * @param {object} pet - 需含 petName/petGender/petBreed/petColor/petAge/petPhoto
+ * @returns {Promise<{ok:boolean, granted:boolean, remaining?:number, reason?:string}>}
+ */
+async function claimProfileBonus(pet) {
+  return callAiProxy({ action: 'claimProfileBonus', pet });
+}
+
 /** 拉取历史解读记录 */
 async function getRecords() {
   return callAiProxy({ action: 'getRecords' });
 }
 
-module.exports = { callFortune, checkUsage, getRecords };
+module.exports = { callFortune, checkUsage, claimProfileBonus, getRecords };

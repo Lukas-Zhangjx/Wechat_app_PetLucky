@@ -1,4 +1,4 @@
-const { checkUsage, getRecords } = require('../../utils/api');
+const { checkUsage, claimProfileBonus, getRecords } = require('../../utils/api');
 const { getPetType, PET_TYPES } = require('../../utils/fortune');
 const { getPets, savePet, deletePet } = require('../../utils/petProfile');
 
@@ -159,6 +159,27 @@ Page({
     savePet(pet);
     this.setData({ showPetForm: false });
     this._loadPets();
+    this._tryClaimBonus(pet);
+  },
+
+  /** 档案填满六项即可换当日一次额度，服务端校验并限发一次 */
+  async _tryClaimBonus(pet) {
+    const complete = ['petName', 'petGender', 'petBreed', 'petColor', 'petAge', 'petPhoto']
+      .every(k => String(pet[k] || '').trim() !== '');
+    if (!complete) {
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      return;
+    }
+    try {
+      const res = await claimProfileBonus(pet);
+      if (res?.granted) {
+        this.setData({ remaining: res.remaining ?? this.data.remaining });
+        wx.showToast({ title: '档案完善，今日 +1 次 🎉', icon: 'none', duration: 2200 });
+        return;
+      }
+    } catch (e) {
+      // 领取失败不影响保存结果
+    }
     wx.showToast({ title: '保存成功', icon: 'success' });
   },
 
