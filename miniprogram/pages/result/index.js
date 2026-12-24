@@ -1,4 +1,4 @@
-// 注：图片生成已改为直接使用用户上传照片，无需轮询
+const { pickPersona } = require('../../utils/persona');
 
 /** 稀有度 → badge class 映射 */
 const RARITY_CLASS = { SSR: 'badge--ssr', SR: 'badge--sr', R: 'badge--r' };
@@ -29,6 +29,7 @@ Page({
     petName: '',
     petEmoji: '🐾',
     petImg: '',
+    personaImg: '',
     generatedImg: '',   // 用户上传的真实照片
     savingImage: false,
     rarityClass: 'badge--r',
@@ -45,11 +46,14 @@ Page({
     }
 
     const result = payload.result || FALLBACK_RESULT;
+    // AI 从照片识别出品种后取专属人设立绘，识别不出则回落通用图
+    const personaImg = pickPersona(result.breed_key, result.rarity, payload.petType);
     this.setData({
       result,
       petType: payload.petType || '',
       petName: payload.petName || '',
       petEmoji: payload.petEmoji || '🐾',
+      personaImg,
       petImg: payload.petImg || '/images/pet_dog.jpg',
       generatedImg: payload.userPhoto || '',  // 用户上传的真实照片
       rarityClass: RARITY_CLASS[result.rarity] || 'badge--r',
@@ -88,11 +92,11 @@ Page({
   /** 用 2D Canvas 画分享卡片，返回临时文件路径 */
   _drawShareCard() {
     return new Promise((resolve, reject) => {
-      const { result, petName, petEmoji, generatedImg, petImg } = this.data;
+      const { result, petName, petEmoji, generatedImg, petImg, personaImg } = this.data;
       const rarity  = result?.rarity || 'R';
       const fType   = result?.fortune_type || '';
       const desc    = result?.character_reading || '';
-      const photoSrc = generatedImg || petImg || '/images/pet_dog.jpg';
+      const photoSrc = generatedImg || personaImg || petImg || '/images/pet_dog.jpg';
 
       // 卡片尺寸（px，2 倍清晰度）
       const W = 750, H = 1120;

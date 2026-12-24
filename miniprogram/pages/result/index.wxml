@@ -12,7 +12,7 @@
         <view class="pet-avatar-glow {{rarityClass}}--glow"></view>
         <image
           class="pet-avatar-img {{generatedImg ? 'pet-avatar-img--generated' : ''}}"
-          src="{{generatedImg || petImg}}"
+          src="{{generatedImg || personaImg || petImg}}"
           mode="aspectFill"
         ></image>
         <view class="pet-avatar-stars" wx:if="{{!generatedImg}}">
