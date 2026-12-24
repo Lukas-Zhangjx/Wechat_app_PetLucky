@@ -111,31 +111,6 @@
       </view>
     </view>
 
-    <!-- 更多功能预留 -->
-    <view class="section">
-      <text class="section-title">✨ 更多功能</text>
-      <view class="future-grid">
-        <view class="future-item future-item--pink">
-          <view class="future-emoji-duo">
-            <text class="duo-person">🧑</text>
-            <text class="duo-pet">🐕</text>
-          </view>
-          <text class="future-name">主宠缘分</text>
-          <text class="future-badge">即将上线</text>
-        </view>
-        <view class="future-item future-item--yellow">
-          <text class="future-emoji">🐾</text>
-          <text class="future-name">宠物配对</text>
-          <text class="future-badge">即将上线</text>
-        </view>
-        <view class="future-item future-item--purple">
-          <text class="future-emoji">🌟</text>
-          <text class="future-name">星座运势</text>
-          <text class="future-badge">即将上线</text>
-        </view>
-      </view>
-    </view>
-
     <view style="height:48rpx;"></view>
   </scroll-view>
 </view>
