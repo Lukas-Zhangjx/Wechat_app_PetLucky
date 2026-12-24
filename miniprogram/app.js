@@ -16,8 +16,7 @@ App({
       family: 'KuaiLe',
       source: `url("data:font/woff2;charset=utf-8;base64,${KUAILE_B64}")`,
       scopes: ['webview', 'native'],
-      success: (r) => {
-        console.log('[Font] 加载成功 ✓', r.status);
+      success: () => {
         cb && cb();
       },
       fail: (e) => {
@@ -28,7 +27,7 @@ App({
 
   globalData: {
     // 发布版本号，与 CHANGELOG.md 和微信后台上传版本保持一致
-    version: '1.1.1',
+    version: '1.2.0',
     remaining: 5,
     lastResult: null,
     petInfo: null,

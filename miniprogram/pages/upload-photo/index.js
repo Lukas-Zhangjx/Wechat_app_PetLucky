@@ -77,7 +77,6 @@ Page({
     for (const quality of [70, 50, 30]) {
       const res = await wx.compressImage({ src, quality });
       const base64 = wx.getFileSystemManager().readFileSync(res.tempFilePath, 'base64');
-      console.log(`[Compress] quality=${quality} base64=${(base64.length / 1024).toFixed(1)}KB`);
       if (base64.length <= MAX_B64 || quality === 30) {
         return { base64, tempFilePath: res.tempFilePath };
       }
@@ -161,7 +160,6 @@ Page({
     }
 
     this.setData({ loading: true });
-    console.log('[Submit] 开始调用，petType:', petType.id);
     try {
       const quizAnswers = getApp().globalData.quizAnswers || null;
       const result = await callFortune({
@@ -172,8 +170,8 @@ Page({
         petBreed: petBreed.trim(),
         petColor: petColor.trim(),
         quizAnswers,
+        imageBase64,
       });
-      console.log('[Submit] 调用成功', result);
 
       saveFortuneRecord({ petType: petType.id, petName, data: result });
 
@@ -194,6 +192,16 @@ Page({
     } catch (e) {
       console.error('Fortune error:', e.message || e.errMsg || JSON.stringify(e));
       this.setData({ loading: false });
+      if (e.code === 'LIMIT_EXCEEDED') {
+        this.setData({ submitDisabled: true, remaining: 0 });
+        wx.showModal({
+          title: '今日次数已用完 🌙',
+          content: '喵仙道人今日已卸甲，明日12:00再来吧～',
+          showCancel: false,
+          confirmText: '好的',
+        });
+        return;
+      }
       wx.showModal({
         title: '出了点问题',
         content: '喵仙道人打盹了，再试一次？',
