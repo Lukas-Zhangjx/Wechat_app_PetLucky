@@ -23,8 +23,6 @@
 
 ### 移除
 - 删除残留模板文件 `miniprogram/project.config.json`（appid 仍为 `YOUR_APPID_HERE`，且会被打进包体）
-
-### 移除
 - 删除「今日吉凶」(daily) 模式的全部死代码——该模式此前已停用，但代码仍完整保留在包内：
   - 删除 `pages/choose-mode/` 整页（4 个文件），该页在 `app.json` 注册但无任何入口可达
   - 删除 `prompts.js` 中的 `DAILY_SYSTEM` / `DAILY_USER`（文件 157 行 → 86 行），`buildPrompts` 去掉 `mode` 参数
