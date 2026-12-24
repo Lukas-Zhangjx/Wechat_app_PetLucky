@@ -61,4 +61,12 @@ Page({
       path: '/pages/index/index',
     };
   },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/banner.jpg',
+    };
+  },
 });

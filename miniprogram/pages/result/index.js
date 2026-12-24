@@ -265,4 +265,15 @@ Page({
       imageUrl: '/images/banner.jpg',  // 分享卡片封面图
     };
   },
+
+  /** 分享到朋友圈：标题带命格，query 留空则落在当前页 */
+  onShareTimeline() {
+    const { result, petName, petEmoji } = this.data;
+    const rarity = result?.rarity || '';
+    const fortuneType = result?.fortune_type || '神秘性格';
+    return {
+      title: `${petEmoji}${petName} 测出了${rarity ? '【' + rarity + '】' : ''}${fortuneType}！`,
+      imageUrl: '/images/banner.jpg',
+    };
+  },
 });

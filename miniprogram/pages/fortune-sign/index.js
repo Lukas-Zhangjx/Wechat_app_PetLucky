@@ -88,4 +88,12 @@ Page({
       path: '/pages/index/index',
     };
   },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🌿 今日签语，看看毛孩子的运气',
+      imageUrl: '/images/banner.jpg',
+    };
+  },
 });
