@@ -482,3 +482,24 @@
   letter-spacing: 2rpx;
   box-shadow: 0 4rpx 16rpx rgba(74, 53, 112, 0.35);
 }
+
+/* ===== 结果页吐槽入口 ===== */
+.result-feedback {
+  text-align: center;
+  padding: 0 0 40rpx;
+}
+.result-feedback-btn {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  line-height: 1.6;
+  padding: 10rpx 32rpx;
+  margin: 0;
+  background: transparent;
+  border: 2rpx solid var(--color-border);
+  border-radius: 32rpx;
+  font-size: 22rpx;
+  color: var(--color-text-sub);
+  letter-spacing: 1rpx;
+}
+.result-feedback-btn::after { border: none; }

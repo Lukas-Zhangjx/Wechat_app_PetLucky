@@ -100,6 +100,11 @@
     </view>
     <text class="result-disclaimer">✦ AI 生成内容，仅供娱乐，请勿过度解读 ✦</text>
 
+    <!-- 吐槽入口：结果页是用户最有表达欲的时刻，比藏在「我的」页底部转化高 -->
+    <view class="result-feedback">
+      <button class="result-feedback-btn" open-type="feedback">算得不准？吐槽一下 →</button>
+    </view>
+
   <!-- 隐藏 Canvas，用于绘制分享卡片 -->
   <canvas
     type="2d"
