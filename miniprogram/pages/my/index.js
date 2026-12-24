@@ -2,6 +2,9 @@ const { checkUsage, getRecords } = require('../../utils/api');
 const { getPetType, PET_TYPES } = require('../../utils/fortune');
 const { getPets, savePet, deletePet } = require('../../utils/petProfile');
 
+// 云函数未响应时的兜底额度，真实值以 checkUsage 返回为准
+const FALLBACK_REMAINING = 1;
+
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
 Page({
@@ -25,7 +28,7 @@ Page({
 
     // ===== 解读记录 =====
     records: [],
-    remaining: 5,
+    remaining: FALLBACK_REMAINING,
     expandedId: null,
 
     // 当前发布版本号，展示在页面底部便于确认线上版本
@@ -190,7 +193,7 @@ Page({
       petPhoto: pet.petPhoto || '',
     };
     wx.navigateTo({
-      url: `/pages/pet-quiz/index?type=${pet.type}&mode=destiny&skipForm=1`,
+      url: `/pages/pet-quiz/index?type=${pet.type}&skipForm=1`,
     });
   },
 
@@ -216,7 +219,7 @@ Page({
   async _loadUsage() {
     try {
       const res = await checkUsage();
-      this.setData({ remaining: res.remaining ?? 5 });
+      this.setData({ remaining: res.remaining ?? FALLBACK_REMAINING });
     } catch (e) {
       // ignore
     }

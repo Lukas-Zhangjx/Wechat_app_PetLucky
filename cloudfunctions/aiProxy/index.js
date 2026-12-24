@@ -6,7 +6,7 @@ const { buildPrompts } = require('./utils/prompts');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const FREE_LIMIT = 5;
+const FREE_LIMIT = 1;
 const LIMIT_ENABLED = true;
 const DEEPSEEK_MODEL = 'deepseek-flash';
 const MAX_TOKENS = 2500;

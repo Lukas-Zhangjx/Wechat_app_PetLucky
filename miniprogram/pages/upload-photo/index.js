@@ -2,6 +2,9 @@ const { getPetType } = require('../../utils/fortune');
 const { callFortune, checkUsage } = require('../../utils/api');
 const { saveFortuneRecord } = require('../../utils/storage');
 
+// 云函数未响应时的兜底额度，真实值以 checkUsage 返回为准
+const FALLBACK_REMAINING = 1;
+
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
 Page({
@@ -17,7 +20,7 @@ Page({
     ageOptions: AGE_OPTIONS,
     ageIndex: 0,
     loading: false,
-    remaining: 5,
+    remaining: FALLBACK_REMAINING,
     submitDisabled: false,
   },
 
@@ -52,7 +55,7 @@ Page({
   async _checkUsage() {
     try {
       const res = await checkUsage();
-      const remaining = res.remaining ?? 5;
+      const remaining = res.remaining ?? FALLBACK_REMAINING;
       this.setData({ remaining });
       if (remaining <= 0) {
         this.setData({ submitDisabled: true });
@@ -62,8 +65,6 @@ Page({
           showCancel: false,
           confirmText: '好的',
         });
-      } else if (remaining === 1) {
-        wx.showToast({ title: `今日仅剩 ${remaining} 次，好好珍惜哦～`, icon: 'none', duration: 2000 });
       }
     } catch (e) {
       // 网络异常不阻断上传流程
