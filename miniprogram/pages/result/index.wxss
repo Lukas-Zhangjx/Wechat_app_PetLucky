@@ -466,3 +466,19 @@
   0%, 100% { transform: translateY(0) scale(1); }
   50%       { transform: translateY(-12rpx) scale(1.04); }
 }
+
+/* ===== 品种未识别时的「跳出三界外」标签 ===== */
+.mystery-badge {
+  position: absolute;
+  bottom: -14rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #7B5BA6, #4A3570);
+  color: #FFE9B8;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  box-shadow: 0 4rpx 16rpx rgba(74, 53, 112, 0.35);
+}

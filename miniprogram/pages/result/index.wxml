@@ -21,6 +21,8 @@
           <text class="avatar-star s3">✦</text>
         </view>
         <view class="generated-badge" wx:if="{{generatedImg}}">📸 TA的真实照片</view>
+        <!-- 品种未识别：天机不可测 -->
+        <view class="mystery-badge" wx:if="{{!generatedImg && personaMystery}}">{{personaLine}}</view>
       </view>
       <text class="fortune-type">{{result.fortune_type}}</text>
       <text class="fortune-desc">{{result.character_reading}}</text>

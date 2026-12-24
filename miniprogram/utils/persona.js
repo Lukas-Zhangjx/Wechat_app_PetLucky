@@ -20,37 +20,35 @@ const PERSONA_MAP = {
   human_f:      {                            sr: ['human_f_sr_office'],   ssr: ['human_f_ssr_trophy'] },
 };
 
-// 该物种的通用 Q 版图，立绘未覆盖时回落到这里
-const SPECIES_FALLBACK = {
-  dog:    '/images/pet_dog.jpg',
-  cat:    '/images/pet_cat.jpg',
-  rabbit: '/images/pet_rabbit.jpg',
-  small:  '/images/pet_small.jpg',
-};
+// 立绘未覆盖时的兜底：与其给一张没有人设的通用图（看起来像加载失败），
+// 不如给一张「天机不可测」的神秘图，把缺失变成一个梗
+const MYSTERY = BASE + 'unknown_mystery.jpg';
+const MYSTERY_LINE = '跳出三界外，不在五行中';
 
 /**
  * 取立绘路径。
  *
- * 只认精确的「品种 + 档位」命中。档位对不上时宁可回落通用图，也不拿别的档位顶替——
+ * 只认精确的「品种 + 档位」命中。档位对不上时走神秘图，不拿别的档位顶替——
  * 否则会出现文案写 SR、图上却是国王的情况，稀有度这条线就废了。
  *
  * @param {string} breedKey - AI 返回的品种枚举，未识别时为 'unknown'
  * @param {string} rarity - 'SSR' | 'SR' | 'R'
- * @param {string} petType - 'dog' | 'cat' | 'rabbit' | 'small'，用于回落到同物种通用图
- * @returns {string} 图片路径，必定返回一个可用值
+ * @returns {{img: string, mystery: boolean, line: string}} mystery 为 true 时页面需展示 line
  */
-function pickPersona(breedKey, rarity, petType) {
+function pickPersona(breedKey, rarity) {
   const tiers = PERSONA_MAP[breedKey];
   const tier = String(rarity || '').toLowerCase();
   const candidates = tiers && tiers[tier];
 
   if (candidates && candidates.length) {
-    return BASE + candidates[Math.floor(Math.random() * candidates.length)] + '.jpg';
+    const name = candidates[Math.floor(Math.random() * candidates.length)];
+    return { img: BASE + name + '.jpg', mystery: false, line: '' };
   }
-  // human 没有通用图，回落到它自己的白领形象
-  if (breedKey === 'human_m') return BASE + 'human_m_sr_office.jpg';
-  if (breedKey === 'human_f') return BASE + 'human_f_sr_office.jpg';
-  return SPECIES_FALLBACK[petType] || SPECIES_FALLBACK.dog;
+  // human 档位缺失时回落到它自己的白领形象，不走神秘图
+  if (breedKey === 'human_m') return { img: BASE + 'human_m_sr_office.jpg', mystery: false, line: '' };
+  if (breedKey === 'human_f') return { img: BASE + 'human_f_sr_office.jpg', mystery: false, line: '' };
+
+  return { img: MYSTERY, mystery: true, line: MYSTERY_LINE };
 }
 
 module.exports = { pickPersona };

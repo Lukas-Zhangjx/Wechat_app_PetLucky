@@ -30,6 +30,8 @@ Page({
     petEmoji: '🐾',
     petImg: '',
     personaImg: '',
+    personaMystery: false,
+    personaLine: '',
     generatedImg: '',   // 用户上传的真实照片
     savingImage: false,
     rarityClass: 'badge--r',
@@ -47,13 +49,15 @@ Page({
 
     const result = payload.result || FALLBACK_RESULT;
     // AI 从照片识别出品种后取专属人设立绘，识别不出则回落通用图
-    const personaImg = pickPersona(result.breed_key, result.rarity, payload.petType);
+    const persona = pickPersona(result.breed_key, result.rarity);
     this.setData({
       result,
       petType: payload.petType || '',
       petName: payload.petName || '',
       petEmoji: payload.petEmoji || '🐾',
-      personaImg,
+      personaImg: persona.img,
+      personaMystery: persona.mystery,
+      personaLine: persona.line,
       petImg: payload.petImg || '/images/pet_dog.jpg',
       generatedImg: payload.userPhoto || '',  // 用户上传的真实照片
       rarityClass: RARITY_CLASS[result.rarity] || 'badge--r',
