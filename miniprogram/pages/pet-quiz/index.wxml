@@ -66,34 +66,6 @@
       </view>
       <view class="divider"></view>
 
-      <!-- 品种 -->
-      <view class="form-row">
-        <text class="form-label">品种 <text class="recommend">推荐</text></text>
-        <input
-          class="form-input"
-          placeholder="品种越精确，毒舌越到位"
-          placeholder-class="input-ph"
-          value="{{petBreed}}"
-          bindinput="onBreedInput"
-          maxlength="30"
-        />
-      </view>
-      <view class="divider"></view>
-
-      <!-- 毛色 -->
-      <view class="form-row">
-        <text class="form-label">毛色 <text class="recommend">推荐</text></text>
-        <input
-          class="form-input"
-          placeholder="如：金棕色、黑白花、橘色…"
-          placeholder-class="input-ph"
-          value="{{petColor}}"
-          bindinput="onColorInput"
-          maxlength="20"
-        />
-      </view>
-      <view class="divider"></view>
-
       <!-- 年龄 -->
       <view class="form-row">
         <text class="form-label">年龄 <text class="recommend">推荐</text></text>

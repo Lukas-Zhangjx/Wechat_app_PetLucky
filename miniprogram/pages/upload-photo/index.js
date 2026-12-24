@@ -150,16 +150,6 @@ Page({
       return;
     }
 
-    if (!petBreed) {
-      const { confirm } = await wx.showModal({
-        title: '喵仙道人有话说',
-        content: '填写品种可以让喵仙道人给出更精准的毒舌评价哦 😏\n\n现在继续也可以，但效果可能没那么准～',
-        confirmText: '继续算',
-        cancelText: '去填一下',
-      });
-      if (!confirm) return;
-    }
-
     this.setData({ loading: true });
     try {
       const quizAnswers = getApp().globalData.quizAnswers || null;

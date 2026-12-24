@@ -79,8 +79,6 @@ Page({
   // ===== 表单处理 =====
   onNameInput(e)   { this.setData({ petName: e.detail.value }); },
   onGenderSelect(e){ this.setData({ petGender: e.currentTarget.dataset.gender }); },
-  onBreedInput(e)  { this.setData({ petBreed: e.detail.value }); },
-  onColorInput(e)  { this.setData({ petColor: e.detail.value }); },
   onAgeChange(e) {
     const idx = e.detail.value;
     this.setData({ ageIndex: idx, petAge: idx === 0 ? '' : AGE_OPTIONS[idx] });

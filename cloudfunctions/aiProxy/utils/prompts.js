@@ -85,10 +85,11 @@ function buildPrompts(petType, petInfo) {
     ? '\n\n【附图是这只宠物的真实照片】请仔细观察照片中的毛色、花纹、体型、表情和所处环境，'
       + '把观察到的具体细节写进解读里（例如"你这身橘白相间的毛"、"照片里这个瘫着的姿势"）。'
       + '照片信息与上方文字描述冲突时，以照片为准。'
+      + '\n品种和毛色一律以照片为准自行判断，不要依赖文字档案（用户已不再填写这两项）。'
       + '\n另外必须判断品种并填入 breed_key 字段，只能从给定枚举里选，拿不准就填 unknown。'
       + '如果照片里是人不是宠物，breed_key 填 human_m 或 human_f，'
       + '并把解读当成给"两脚直立猿"算的，语气调侃但不刻薄。'
-    : '\n\n【无照片】breed_key 字段填 unknown。';
+    : '\n\n【无照片】breed_key 字段填 unknown，品种毛色未知，解读时不要瞎编具体品种。';
   return { system, user: userBuilder(petInfo) + quizCtx + photoCtx };
 }
 
