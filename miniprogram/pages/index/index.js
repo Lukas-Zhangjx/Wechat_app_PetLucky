@@ -47,7 +47,7 @@ Page({
 
   onShortcutTap(e) {
     const { type } = e.currentTarget.dataset;
-    wx.navigateTo({ url: `/pages/pet-quiz/index?type=${type}&mode=destiny` });
+    wx.navigateTo({ url: `/pages/pet-quiz/index?type=${type}` });
   },
 
   onViewSign() {
