@@ -93,7 +93,7 @@ Page({
   onShareTimeline() {
     return {
       title: '🌿 今日签语，看看毛孩子的运气',
-      imageUrl: '/images/banner.jpg',
+      imageUrl: '/images/share_cover.jpg',
     };
   },
 });

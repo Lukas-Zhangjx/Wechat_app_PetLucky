@@ -57,7 +57,7 @@ Page({
   onShareTimeline() {
     return {
       title: '🐾 测测你家毛孩子是什么性格',
-      imageUrl: '/images/banner.jpg',
+      imageUrl: '/images/share_cover.jpg',
     };
   },
 });

@@ -262,7 +262,7 @@ Page({
     return {
       title: `${petEmoji}${petName} 测出了${rarity ? '【' + rarity + '】' : ''}命格：${fortuneType}！快来测测你的毛孩子～`,
       path: '/pages/index/index',
-      imageUrl: '/images/banner.jpg',  // 分享卡片封面图
+      imageUrl: '/images/share_cover.jpg',  // 分享卡片封面图
     };
   },
 
@@ -273,7 +273,7 @@ Page({
     const fortuneType = result?.fortune_type || '神秘性格';
     return {
       title: `${petEmoji}${petName} 测出了${rarity ? '【' + rarity + '】' : ''}${fortuneType}！`,
-      imageUrl: '/images/banner.jpg',
+      imageUrl: '/images/share_cover.jpg',
     };
   },
 });
