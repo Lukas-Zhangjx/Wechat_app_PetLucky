@@ -1,6 +1,9 @@
 const { getRandomQuestions } = require('./questions');
 const { getPets } = require('../../utils/petProfile');
 
+// 题目只用于给 AI 提供性格倾向，3 题足够；再多属于边际价值递减的前置摩擦
+const QUIZ_LENGTH = 3;
+
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
 Page({
@@ -33,7 +36,7 @@ Page({
   onLoad(options) {
     getApp().loadFont?.();
     const petType = options.type || 'dog';
-    const questions = getRandomQuestions(petType, 10);
+    const questions = getRandomQuestions(petType, QUIZ_LENGTH);
 
     // 检查同类已保存宠物，用于快速加载
     const savedPets = getPets().filter(p => p.type === petType);
