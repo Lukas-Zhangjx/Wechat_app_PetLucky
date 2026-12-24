@@ -24,12 +24,11 @@
       <view class="check-mark" wx:if="{{selectedId === item.id}}">✓</view>
       <image class="pet-img" src="{{item.img}}" mode="aspectFit"></image>
       <text class="pet-name">{{item.name}}</text>
-      <text class="pet-method">{{item.method}}</text>
       <text class="pet-desc">{{item.desc}}</text>
     </view>
   </view>
 
   <view class="hint">
-    <text class="hint-text">🐾 不同宠物有不同的解读方式哦～</text>
+    <text class="hint-text">🐾 待会儿记得拍一张 TA 的全身照</text>
   </view>
 </view>

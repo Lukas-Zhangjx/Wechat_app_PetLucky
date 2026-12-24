@@ -80,7 +80,6 @@
         >
           <image class="shortcut-img" src="/images/pet_{{item.id}}.jpg" mode="aspectFit"></image>
           <text class="shortcut-name">{{item.name}}</text>
-          <text class="shortcut-method">{{item.method}}</text>
         </view>
       </view>
     </view>

@@ -160,16 +160,6 @@ Page({
     });
   },
 
-  // 测试完成后跳过照片 → 带着答案，自动跳过上传直接算
-  onSkipPhoto() {
-    const { petType, petName, answers } = this.data;
-    this._savePetInfo();
-    getApp().globalData.quizAnswers = answers;
-    wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}&skipPhoto=1`,
-    });
-  },
-
   /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {
     return {

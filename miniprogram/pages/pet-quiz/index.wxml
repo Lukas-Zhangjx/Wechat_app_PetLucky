@@ -138,7 +138,6 @@
 
       <view class="finish-btns safe-bottom">
         <button class="btn-primary" bindtap="onStartFortune">上传照片，开始解读！📜</button>
-        <button class="btn-secondary" bindtap="onSkipPhoto">😾 不传照片，直接解读</button>
       </view>
     </view>
 

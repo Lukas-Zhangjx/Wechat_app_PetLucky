@@ -241,13 +241,6 @@
   color: var(--color-text);
   font-family: var(--font-title);
 }
-.shortcut-method {
-  display: block;
-  font-size: 20rpx;
-  color: var(--color-text-sub);
-  margin-top: 4rpx;
-  font-family: var(--font-title);
-}
 
 /* ---- 通用 section ---- */
 .section {

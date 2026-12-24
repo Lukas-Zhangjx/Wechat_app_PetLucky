@@ -58,8 +58,8 @@
           <!-- 相机圆形按钮，叠在图片上 -->
           <view class="camera-circle">📷</view>
         </view>
-        <text class="upload-hint-text">点击拍摄{{petType.uploadHint}}</text>
-        <text class="upload-sub-text">或从相册选择</text>
+        <text class="upload-hint-text">点击上传{{petType.uploadHint}}</text>
+        <text class="upload-sub-text">拍全一点，AI 要看毛色和体型</text>
       </block>
     </view>
 

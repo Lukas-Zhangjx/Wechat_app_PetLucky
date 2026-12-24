@@ -45,10 +45,17 @@ Page({
       imagePreview: savedPhoto,
     });
     this._checkUsage();
+    // 档案照片只给了本地路径，需补算 base64，否则提交校验会误拦
+    if (savedPhoto) this._loadBase64(savedPhoto);
+  },
 
-    // 从测试完成页点「不传照片直接算」过来，自动跳过上传
-    if (options.skipPhoto === '1') {
-      setTimeout(() => this.onSkipPhoto(), 300);
+  /** 把已有本地图片补算成 base64，失败则清空预览让用户重选 */
+  async _loadBase64(filePath) {
+    try {
+      const { base64, tempFilePath } = await this._compressToLimit(filePath);
+      this.setData({ imageBase64: base64, imagePreview: tempFilePath });
+    } catch (e) {
+      this.setData({ imagePreview: '', imageBase64: '' });
     }
   },
 
@@ -130,13 +137,6 @@ Page({
 
   onColorInput(e) { this.setData({ petColor: e.detail.value }); },
 
-  onSkipPhoto() {
-    // 跳过手动上传，但保留档案照片（如果有）
-    const petPhoto = getApp().globalData.petInfo?.petPhoto || '';
-    this.setData({ imagePreview: petPhoto, imageBase64: '' });
-    this.onSubmit();
-  },
-
   async onSubmit() {
     const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading } = this.data;
     if (submitDisabled || loading) return;
@@ -147,6 +147,11 @@ Page({
     }
     if (!petGender) {
       wx.showToast({ title: '请选择宠物性别', icon: 'none', duration: 2000 });
+      return;
+    }
+    // 照片是 AI 识别品种、毛色、神态的唯一来源，没有它结果质量断崖式下降
+    if (!imageBase64) {
+      wx.showToast({ title: '请先上传一张照片', icon: 'none', duration: 2000 });
       return;
     }
 
