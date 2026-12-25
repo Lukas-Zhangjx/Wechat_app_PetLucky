@@ -14,18 +14,7 @@
       <!-- 签筒 -->
       <view class="stick-scene {{isDrawing ? 'stick-scene--shaking' : ''}}">
         <view class="jar-glow"></view>
-        <view class="sticks-layer">
-          <view class="stick stk-1"></view>
-          <view class="stick stk-2"></view>
-          <view class="stick stk-3"></view>
-          <view class="stick stk-4"></view>
-          <view class="stick stk-5"></view>
-          <view class="stick stk-6"></view>
-          <view class="stick stk-7"></view>
-        </view>
-        <view class="stick-jar">
-          <view class="jar-top-rim"></view>
-        </view>
+        <image class="jar-img" src="/images/stick_jar.jpg" mode="widthFix"></image>
       </view>
 
       <text class="unseen-title">今日还未求签</text>
