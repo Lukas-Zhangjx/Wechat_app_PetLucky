@@ -329,6 +329,8 @@ const PET_TYPES = [
     emoji: '🐹',
     img: '/images/pet_small.jpg',
     uploadHint: 'TA的全身照',
+    exampleImg: '/images/example_small.jpg',
+    cleanHint: '让小家伙完整入镜，别只拍到半个～',
     tips: {
       dos: ['面部清晰', '光线均匀', '体型完整'],
       donts: ['过远', '逆光', '遮挡'],
