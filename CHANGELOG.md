@@ -66,6 +66,9 @@
   - 删除无人使用的 `star-rating` 组件
 
 ### 修复
+- **云函数线上报 `Cannot find module 'wx-server-sdk'`**：`package.json` 的 `dependencies` 在 v1.0.1 为绕开 2MB 上传限制被清空，当时靠开发者工具自动打包兜底；改用「云端安装依赖」部署后，服务端照 `package.json` 执行 `npm install`，自然装不上。已恢复声明（`node_modules` 由 `.cloudignore` 排除，不会重现体积问题）
+- **云函数超时实际为 3 秒**：`config.json` 写的 120 秒从未生效，识图调用需 20-40 秒，必定超时。已通过 CLI 改为 120 秒
+- **`cloudfunctions/aiProxy/utils/` 子目录导致部署失败**：开发者工具 CLI 打包时对子目录报 `EISDIR`。已将 `utils/prompts.js` 上移为 `prompts.js`，函数目录保持扁平
 - 「我的」页展开记录时多处空白：详情区渲染的 `description` / `daily_fortune` / `lucky_snack` / `lucky_color` 均为 daily 模式专属字段，destiny 输出中不存在，导致描述空白、星级为空、色块无色。改为渲染 `character_reading` 与 `strengths`
 - 结果页分享长图的描述行始终为空：同样读取了不存在的 `description`，改为 `character_reading`
 - 修正上一轮替换引入的笔误「对对同族性格看得最准」
@@ -96,6 +99,9 @@
 - 主包体积 3.7M → 1.4M：删除未被引用的字体 `huangyou.woff2`(1.7M)、`huangyou-b64.js`(237K)、`huangyou-sub.woff2`(178K)、`kuaile-sub.woff2`(83K)，实际仅 `kuaile-b64.js` 经 `wx.loadFontFace` 注入；另删除零引用图片 `pet_cat.jpg`、`pet_dog.jpg`、`wizard_dog.png`
 
 ### 修复
+- **云函数线上报 `Cannot find module 'wx-server-sdk'`**：`package.json` 的 `dependencies` 在 v1.0.1 为绕开 2MB 上传限制被清空，当时靠开发者工具自动打包兜底；改用「云端安装依赖」部署后，服务端照 `package.json` 执行 `npm install`，自然装不上。已恢复声明（`node_modules` 由 `.cloudignore` 排除，不会重现体积问题）
+- **云函数超时实际为 3 秒**：`config.json` 写的 120 秒从未生效，识图调用需 20-40 秒，必定超时。已通过 CLI 改为 120 秒
+- **`cloudfunctions/aiProxy/utils/` 子目录导致部署失败**：开发者工具 CLI 打包时对子目录报 `EISDIR`。已将 `utils/prompts.js` 上移为 `prompts.js`，函数目录保持扁平
 - 修正 `banner.png` 失效引用：v1.0.1 压缩图片时该文件已删除，但 `select-pet` 页 banner 与结果页分享卡片封面仍指向它，导致选择宠物页显示破图、分享卡片无封面
 
 ---
@@ -110,6 +116,9 @@
 - 删除冗余的 banner.png（代码引用 .jpg）
 
 ### 修复
+- **云函数线上报 `Cannot find module 'wx-server-sdk'`**：`package.json` 的 `dependencies` 在 v1.0.1 为绕开 2MB 上传限制被清空，当时靠开发者工具自动打包兜底；改用「云端安装依赖」部署后，服务端照 `package.json` 执行 `npm install`，自然装不上。已恢复声明（`node_modules` 由 `.cloudignore` 排除，不会重现体积问题）
+- **云函数超时实际为 3 秒**：`config.json` 写的 120 秒从未生效，识图调用需 20-40 秒，必定超时。已通过 CLI 改为 120 秒
+- **`cloudfunctions/aiProxy/utils/` 子目录导致部署失败**：开发者工具 CLI 打包时对子目录报 `EISDIR`。已将 `utils/prompts.js` 上移为 `prompts.js`，函数目录保持扁平
 - 云函数 .cloudignore 排除 node_modules，解决上传超 2MB 问题
 - 移除 wx-server-sdk 依赖声明，避免工具自动打包导致超限
 
@@ -128,5 +137,8 @@
 - 移除灵签页等级概率说明（grade legend）
 
 ### 修复
+- **云函数线上报 `Cannot find module 'wx-server-sdk'`**：`package.json` 的 `dependencies` 在 v1.0.1 为绕开 2MB 上传限制被清空，当时靠开发者工具自动打包兜底；改用「云端安装依赖」部署后，服务端照 `package.json` 执行 `npm install`，自然装不上。已恢复声明（`node_modules` 由 `.cloudignore` 排除，不会重现体积问题）
+- **云函数超时实际为 3 秒**：`config.json` 写的 120 秒从未生效，识图调用需 20-40 秒，必定超时。已通过 CLI 改为 120 秒
+- **`cloudfunctions/aiProxy/utils/` 子目录导致部署失败**：开发者工具 CLI 打包时对子目录报 `EISDIR`。已将 `utils/prompts.js` 上移为 `prompts.js`，函数目录保持扁平
 - 修复 Canvas roundRect 参数错误导致分享图生成崩溃
 - 改用 base64 data URL 加载字体，修复 DevTools HTTP 500 错误

@@ -1,7 +1,7 @@
 const https = require('https');
 const cloud = require('wx-server-sdk');
 const env = require('./env');
-const { buildPrompts } = require('./utils/prompts');
+const { buildPrompts } = require('./prompts');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
