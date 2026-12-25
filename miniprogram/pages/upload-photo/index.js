@@ -179,16 +179,12 @@ Page({
       saveFortuneRecord({ petType: petType.id, petName, data: result });
 
       const app = getApp();
-      // 优先用档案照片，其次用本页上传的照片，实在没有才留空
-      const petInfo = app.globalData.petInfo || {};
-      const resultPhoto = petInfo.petPhoto || this.data.imagePreview || '';
       app.globalData.lastResult = {
         result,
         petType: petType.id,
         petName,
         petEmoji: petType.emoji,
         petImg: petType.img,
-        userPhoto: resultPhoto,
       };
 
       wx.redirectTo({ url: '/pages/result/index' });

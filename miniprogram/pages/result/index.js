@@ -32,7 +32,6 @@ Page({
     personaImg: '',
     personaMystery: false,
     personaLine: '',
-    generatedImg: '',   // 用户上传的真实照片
     savingImage: false,
     rarityClass: 'badge--r',
     heroClass: 'fortune-hero--r',
@@ -59,7 +58,6 @@ Page({
       personaMystery: persona.mystery,
       personaLine: persona.line,
       petImg: payload.petImg || '/images/pet_dog.jpg',
-      generatedImg: payload.userPhoto || '',  // 用户上传的真实照片
       rarityClass: RARITY_CLASS[result.rarity] || 'badge--r',
       heroClass: HERO_CLASS[result.rarity] || 'fortune-hero--r',
     });
@@ -96,11 +94,11 @@ Page({
   /** 用 2D Canvas 画分享卡片，返回临时文件路径 */
   _drawShareCard() {
     return new Promise((resolve, reject) => {
-      const { result, petName, petEmoji, generatedImg, petImg, personaImg } = this.data;
+      const { result, petName, petEmoji, petImg, personaImg } = this.data;
       const rarity  = result?.rarity || 'R';
       const fType   = result?.fortune_type || '';
       const desc    = result?.character_reading || '';
-      const photoSrc = generatedImg || personaImg || petImg || '/images/pet_dog.jpg';
+      const photoSrc = personaImg || petImg || '/images/pet_dog.jpg';
 
       // 卡片尺寸（px，2 倍清晰度）
       const W = 750, H = 1120;

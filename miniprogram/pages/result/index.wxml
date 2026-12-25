@@ -7,22 +7,19 @@
       <view class="rarity-row">
         <text class="rarity-badge {{rarityClass}}">{{result.rarity}}</text>
       </view>
-      <!-- 宠物照片：优先显示用户上传真实照片，否则用卡哇伊插图 -->
+      <!-- 头图固定展示按品种+稀有度抽到的专属立绘。
+           这里不放用户上传的原图：立绘才是稀有度的视觉载体，
+           放原图的话 SSR 和 R 看起来一模一样，抽卡的爽点就没了。 -->
       <view class="pet-avatar-wrap">
         <view class="pet-avatar-glow {{rarityClass}}--glow"></view>
-        <image
-          class="pet-avatar-img {{generatedImg ? 'pet-avatar-img--generated' : ''}}"
-          src="{{generatedImg || personaImg || petImg}}"
-          mode="aspectFill"
-        ></image>
-        <view class="pet-avatar-stars" wx:if="{{!generatedImg}}">
+        <image class="pet-avatar-img" src="{{personaImg || petImg}}" mode="aspectFill"></image>
+        <view class="pet-avatar-stars">
           <text class="avatar-star s1">✦</text>
           <text class="avatar-star s2">✿</text>
           <text class="avatar-star s3">✦</text>
         </view>
-        <view class="generated-badge" wx:if="{{generatedImg}}">📸 TA的真实照片</view>
         <!-- 品种未识别：天机不可测 -->
-        <view class="mystery-badge" wx:if="{{!generatedImg && personaMystery}}">{{personaLine}}</view>
+        <view class="mystery-badge" wx:if="{{personaMystery}}">{{personaLine}}</view>
       </view>
       <text class="fortune-type">{{result.fortune_type}}</text>
       <text class="fortune-desc">{{result.character_reading}}</text>

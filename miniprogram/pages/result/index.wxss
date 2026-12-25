@@ -309,27 +309,6 @@
 }
 .btn-save-img::after { border: none; }
 
-/* ---- 用户真实照片专属样式 ---- */
-.pet-avatar-img--generated {
-  width: 260rpx;
-  height: 260rpx;
-  border-radius: 50%;
-  box-shadow: 0 8rpx 32rpx rgba(0,0,0,0.15);
-}
-.generated-badge {
-  position: absolute;
-  bottom: -10rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #C8AAED, #B89ED4);
-  color: #fff;
-  font-size: 20rpx;
-  padding: 4rpx 18rpx;
-  border-radius: 20rpx;
-  white-space: nowrap;
-  box-shadow: 0 2rpx 8rpx rgba(184,158,212,0.45);
-}
-
 /* ---- 早中晚时辰卡 ---- */
 .timeline-card { padding: 32rpx 36rpx; }
 .timeline-item {
