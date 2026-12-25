@@ -73,3 +73,19 @@
 - 原图 `*_hires.jpg` 存档（2048px）
 - 投产版 320px，JPEG q88，约 25K/张
 - 上传云存储后由 `breed_key` + `rarity` 映射 fileID
+
+## 上传方式
+
+```bash
+tcb login --flow device                    # 首次需浏览器授权
+tcb storage upload <本地目录> personas -e cloud1-d1goyubq4d03c7f9e
+tcb storage url personas/<任一文件> -e cloud1-d1goyubq4d03c7f9e   # 取 bucket 段
+```
+
+当前 fileID 前缀（已写入 `miniprogram/utils/persona.js`）：
+
+```
+cloud://cloud1-d1goyubq4d03c7f9e.636c-cloud1-d1goyubq4d03c7f9e-1436300514/personas/
+```
+
+补新立绘时：生成 → 放本地任意目录 → `tcb storage upload` → 在 `persona.js` 的 `PERSONA_MAP` 里登记，**不要**放进 `miniprogram/images/`。
