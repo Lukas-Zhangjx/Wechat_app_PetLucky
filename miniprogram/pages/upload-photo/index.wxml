@@ -52,6 +52,8 @@
           <view wx:else class="example-placeholder">
             <text class="placeholder-emoji">{{petType.emoji}}</text>
           </view>
+          <!-- 明确标注这是示例，避免与用户自己的照片混淆 -->
+          <view class="example-tag">示 例</view>
         </view>
         <text class="upload-sub-text">拍全一点，AI 要看毛色和体型</text>
       </block>
