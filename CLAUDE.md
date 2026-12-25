@@ -1,7 +1,7 @@
-# 我的小宠运势 · 项目规范
+# 宠物星运本 · 项目规范
 
 ## 项目信息
-- **产品名称**：我的小宠运势（宠物玄学算命微信小程序）
+- **产品名称**：宠物星运本（宠物玄学算命微信小程序）
 - **框架**：原生微信小程序，JavaScript ES6+，不使用 TypeScript / uni-app / Taro
 - **样式**：WXSS + CSS 变量，不引入第三方 UI 框架
 - **AI 调用**：前端通过 `wx.request()` 直接调 DeepSeek API（`api.deepseek.com`），API Key 存于 `miniprogram/utils/env.js`（`.gitignore` 排除，不进 git）；云函数 `aiProxy` 仅用于次数校验、存档、历史记录查询
@@ -161,7 +161,7 @@ git push
 - `chore` 构建/依赖/配置
 - `perf` 性能优化
 
-**scope（小宠运势专用）：**
+**scope（宠物星运本专用）：**
 `ai` / `cloud` / `upload` / `result` / `fortune-sign` / `my` / `index` / `ui` / `prompt`
 
 **合格示例：**
