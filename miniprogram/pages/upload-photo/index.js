@@ -92,12 +92,19 @@ Page({
     }
   },
 
-  async onChoosePhoto() {
+  /** 从相册选 */
+  onChooseFromAlbum() { this._pickImage('album'); },
+
+  /** 直接调相机拍 */
+  onTakePhoto() { this._pickImage('camera'); },
+
+  /** @param {'album'|'camera'} source */
+  async _pickImage(source) {
     try {
       const res = await wx.chooseMedia({
         count: 1,
         mediaType: ['image'],
-        sourceType: ['album', 'camera'],
+        sourceType: [source],
         camera: 'back',
         sizeType: ['compressed'],
       });

@@ -37,37 +37,32 @@
         <view class="upload-preview-wrap">
           <image class="preview-img" src="{{imagePreview}}" mode="aspectFill"></image>
           <view class="remove-btn" catchtap="onRemovePhoto">✕</view>
-          <view class="reselect-btn" bindtap="onChoosePhoto">🔄 重新选择</view>
         </view>
       </block>
 
-      <!-- 未选照片：示例图 + 相机按钮 -->
+      <!-- 未选照片：示例图 -->
       <block wx:else>
-        <view class="upload-example-wrap" bindtap="onChoosePhoto">
-          <!-- 有示例图就显示 -->
+        <view class="upload-example-wrap">
           <image
             wx:if="{{petType.exampleImg}}"
             class="example-bg-img"
             src="{{petType.exampleImg}}"
             mode="aspectFit"
           ></image>
-          <!-- 无示例图时用 emoji 占位 -->
           <view wx:else class="example-placeholder">
             <text class="placeholder-emoji">{{petType.emoji}}</text>
           </view>
-          <!-- 相机圆形按钮，叠在图片上 -->
-          <view class="camera-circle">📷</view>
         </view>
-        <text class="upload-hint-text">点击上传{{petType.uploadHint}}</text>
         <text class="upload-sub-text">拍全一点，AI 要看毛色和体型</text>
       </block>
     </view>
 
-
-
-
-    <!-- ===== 提交按钮 ===== -->
-    <view class="submit-wrap safe-bottom">
+    <!-- ===== 底部操作区：相册 / 拍摄 / 开始解读 ===== -->
+    <view class="action-wrap safe-bottom">
+      <view class="action-row">
+        <button class="btn-secondary action-half" bindtap="onChooseFromAlbum">🖼 上传照片</button>
+        <button class="btn-secondary action-half" bindtap="onTakePhoto">📷 拍摄</button>
+      </view>
       <button
         class="{{submitDisabled ? 'btn-disabled' : 'btn-primary'}} submit-btn"
         bindtap="onSubmit"
