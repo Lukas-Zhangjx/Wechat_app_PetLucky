@@ -1,9 +1,9 @@
 // 立绘选取：按 AI 返回的 breed_key + rarity 取对应人设图。
-// 图片存于云存储不占包体，命名约定 personas/{breed}_{rarity}_{persona}.jpg
-
-// 云存储 fileID 前缀。更换云环境时只需改这一行。
-// 取值方法：云开发控制台 → 存储 → 任选一个已上传文件 → 复制 File ID，截取到路径之前的部分。
-const BASE = 'cloud://cloud1-d1goyubq4d03c7f9e.636c-cloud1-d1goyubq4d03c7f9e-1436300514/personas/';
+// 图片命名约定 personas/{breed}_{rarity}_{persona}.jpg，下表即现有清单。
+//
+// 曾迁移至云存储以省包体，但免费体验版不允许把存储权限改为「所有用户可读」，
+// 管理员上传的文件其他用户读不到，立绘会全部裂图。升级个人版套餐后可再迁。
+const BASE = '/images/personas/';
 
 // breed_key → rarity → 文件名（不含扩展名）。数组表示该档有多套，随机取一张。
 const PERSONA_MAP = {
