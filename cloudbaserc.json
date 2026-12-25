@@ -1,0 +1,15 @@
+{
+  "version": "2.0",
+  "envId": "cloud1-d1goyubq4d03c7f9e",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "aiProxy",
+      "timeout": 120,
+      "memorySize": 256,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main",
+      "installDependency": true
+    }
+  ]
+}
