@@ -24,8 +24,7 @@
 ### 修复
 - **旧立绘文件名与画面大面积错位**：19 张旧图逐张核对，6 张名实不符，疑似当初批量改名时按文件排序错位一格。后果是稀有度的爽点作废——抽到金毛 SSR 的看到柴犬店主，抽到泰迪 SSR「明星」的看到送外卖的。已改名归位并补画缺失的 4 张
 - **柴犬 SR 立绘是错图**：`shiba_sr_shopkeeper.jpg` 与 `corgi_sr_courier.jpg` 字节完全相同（压缩版和 hires 都是），当初上传时传错了文件，柴犬 SR 的用户看到的是一只柯基。已重新生成
-- **猫 / 爬宠 / 小宠的品种识别全部失效**：四份 schema 的 `breed_key` 枚举里只有狗品种，非狗宠物无 key 可选，实测 100% 返回 `unknown`，结果就是永远落神秘图兜底。枚举扩充为四物种全覆盖（猫 12 / 爬宠 9 / 小宠 9），实测 15/15 正确识别（`orangetabby` / `beardeddragon` / `hamster`）
-  - 注意：`PERSONA_MAP` 里仍只注册了狗组和人形，非狗物种识别对了但依然没有立绘可取，仍走神秘图。待补图清单见 `picture/personas/SPEC.md`
+- **猫 / 爬宠 / 小宠的品种识别全部失效**：四份 schema 的 `breed_key` 枚举里只有狗品种，非狗宠物无 key 可选，实测 100% 返回 `unknown`，结果就是永远落神秘图兜底。枚举扩充为四物种全覆盖，实测 15/15 正确识别（`orangetabby` / `beardeddragon` / `hamster`）
 - **解读结果随机解析失败**：`max_tokens` 仅 2500，中文 4 段人生阶段每段 100 字以上会被截断；而 `extractJson` 用贪婪正则 `\{[\s\S]*\}`，会匹配到某个嵌套的 `}` 切出一段残缺 JSON，报成莫名其妙的「Expected ',' or ']' after array element」，用户侧表现为随机解读失败
   - `max_tokens` 提至 8000；显式检查 `finish_reason === 'length'` 并报出明确原因
   - 开启 `response_format: json_object`；`extractJson` 改为先直接 parse，正则仅作兜底
