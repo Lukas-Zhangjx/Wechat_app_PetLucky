@@ -232,8 +232,14 @@ async function handleClaimProfileBonus(openid, event) {
       data: { openid, count: 0, bonus: PROFILE_BONUS, reset_at: getPeriodStart(), updated_at: Date.now() },
     });
   }
+  // 已用次数可能超过「基础 + 加成」（比如加成是在用完额度之后才领的），
+  // 不夹到 0 的话客户端会直接显示「今日剩余 -38 次」
   const used = doc?.count || 0;
-  return { ok: true, granted: true, remaining: BASE_LIMIT + PROFILE_BONUS - used };
+  return {
+    ok: true,
+    granted: true,
+    remaining: Math.max(0, BASE_LIMIT + PROFILE_BONUS - used),
+  };
 }
 
 exports.main = async (event) => {
