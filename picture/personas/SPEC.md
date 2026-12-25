@@ -89,3 +89,12 @@ cloud://cloud1-d1goyubq4d03c7f9e.636c-cloud1-d1goyubq4d03c7f9e-1436300514/person
 ```
 
 补新立绘时：生成 → 放本地任意目录 → `tcb storage upload` → 在 `persona.js` 的 `PERSONA_MAP` 里登记，**不要**放进 `miniprogram/images/`。
+
+**存储权限必须是「所有用户可读」**，否则管理员上传的文件其他用户读不到，立绘会全部裂图：
+
+```bash
+tcb storage rules get -e cloud1-d1goyubq4d03c7f9e      # 应为 All users can read
+tcb storage rules update --acl READONLY -e cloud1-d1goyubq4d03c7f9e
+```
+
+该设置属付费能力，免费体验版会报「暂不支持开启该增值能力」。

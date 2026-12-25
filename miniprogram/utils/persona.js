@@ -1,9 +1,10 @@
 // 立绘选取：按 AI 返回的 breed_key + rarity 取对应人设图。
-// 图片命名约定 personas/{breed}_{rarity}_{persona}.jpg，下表即现有清单。
+// 图片存于云存储不占包体，命名约定 personas/{breed}_{rarity}_{persona}.jpg
 //
-// 曾迁移至云存储以省包体，但免费体验版不允许把存储权限改为「所有用户可读」，
-// 管理员上传的文件其他用户读不到，立绘会全部裂图。升级个人版套餐后可再迁。
-const BASE = '/images/personas/';
+// 云存储 fileID 前缀，更换云环境时只需改这一行。
+// 取值：tcb storage url personas/<任一文件> -e <envId>，截取主机名中间那段。
+// 注意：存储权限必须是「所有用户可读」，否则其他用户读不到会全部裂图。
+const BASE = 'cloud://cloud1-d1goyubq4d03c7f9e.636c-cloud1-d1goyubq4d03c7f9e-1436300514/personas/';
 
 // breed_key → rarity → 文件名（不含扩展名）。数组表示该档有多套，随机取一张。
 const PERSONA_MAP = {
