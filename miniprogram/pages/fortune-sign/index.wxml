@@ -24,7 +24,6 @@
         class="draw-btn {{isDrawing ? 'draw-btn--loading' : ''}}"
         bindtap="onDrawSign"
       >
-        <text class="draw-btn-icon">{{isDrawing ? '✨' : '🪄'}}</text>
         <text class="draw-btn-text">{{isDrawing ? '签筒摇动中…' : '求  签'}}</text>
       </view>
 
@@ -48,7 +47,7 @@
         class="sign-inner {{shakeAnim ? 'sign-inner--shake' : ''}}"
         bindtap="onShake"
       >
-        <text class="revealed-scroll">📜</text>
+        <image class="revealed-stick" src="/images/fortune_stick.png" mode="widthFix"></image>
         <text class="revealed-text">{{todaySign}}</text>
         <text class="revealed-hint">轻触感受能量 · 明日更新</text>
       </view>

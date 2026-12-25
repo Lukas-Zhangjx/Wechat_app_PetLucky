@@ -124,7 +124,6 @@
   background: linear-gradient(135deg, #C8AAED, #9B72D4);
   box-shadow: 0 10rpx 36rpx rgba(184, 158, 212, 0.45);
 }
-.draw-btn-icon { font-size: 54rpx; }
 .draw-btn-text {
   font-size: 36rpx;
   font-weight: bold;
@@ -173,7 +172,7 @@
   color: var(--color-text-sub);
 }
 
-.revealed-scroll { font-size: 76rpx; }
+.revealed-stick { width: 110rpx; }
 
 /* ---- 已求签：签文区 ---- */
 .sign-inner {
