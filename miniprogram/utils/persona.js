@@ -17,22 +17,43 @@ const PERSONA_MAP = {
     sr:  ['corgi_sr_office', 'corgi_sr_shopkeeper', 'corgi_sr_courier'],
     ssr: ['corgi_ssr_tycoon'],
   },
-  // 柴犬 R 待补：原 shiba_r_empty 存的其实是 banner 原画（柯基+猫+水晶球），已退役
-  shiba:        {                                    sr: ['shiba_sr_shopkeeper', 'shiba_sr_shopkeeper_b'],
+  shiba:        { r: ['shiba_r_empty'],              sr: ['shiba_sr_shopkeeper', 'shiba_sr_shopkeeper_b'],
                                                                                         ssr: ['shiba_ssr_master'] },
   golden:       { r: ['golden_r_moocher'],           sr: ['golden_sr_nurse'],           ssr: ['golden_ssr_royal'] },
   labrador:     { r: ['labrador_r_scavenger'],       sr: ['labrador_sr_courier'],       ssr: ['labrador_ssr_captain'] },
-  // 泰迪 SSR 待补：原 poodle_ssr_star 存的是拉布拉多外卖骑手，已改名归位
-  poodle:       { r: ['poodle_r_matchgirl'],         sr: ['poodle_sr_barber'] },
+  poodle:       { r: ['poodle_r_matchgirl'],         sr: ['poodle_sr_barber'],          ssr: ['poodle_ssr_star'] },
   pomeranian:   { r: ['pomeranian_r_shelter'],       sr: ['pomeranian_sr_trainer'],     ssr: ['pomeranian_ssr_collector'] },
   husky:        { r: ['husky_r_laborer'],            sr: ['husky_sr_courier'],          ssr: ['husky_ssr_astronaut'] },
-  // 边牧 SSR 待补：原 bordercollie_ssr_ceo 存的是哈士奇捡破烂，已退役
-  bordercollie: { r: ['bordercollie_r_dishwasher'],  sr: ['bordercollie_sr_coder'] },
+  bordercollie: { r: ['bordercollie_r_dishwasher'],  sr: ['bordercollie_sr_coder'],     ssr: ['bordercollie_ssr_ceo'] },
   frenchie:     { r: ['frenchie_r_flyer'],           sr: ['frenchie_sr_guard'],         ssr: ['frenchie_ssr_chef'] },
-  // 萨摩耶 SR 待补：原 samoyed_sr_barista 存的是法斗办公，已退役
-  samoyed:      { r: ['samoyed_r_netcafe'],                                             ssr: ['samoyed_ssr_conductor'] },
+  samoyed:      { r: ['samoyed_r_netcafe'],          sr: ['samoyed_sr_barista'],        ssr: ['samoyed_ssr_conductor'] },
   bichon:       { r: ['bichon_r_driver'],            sr: ['bichon_sr_teacher'],         ssr: ['bichon_ssr_scientist'] },
   villagedog:   { r: ['villagedog_r_queue'],         sr: ['villagedog_sr_taxi'],        ssr: ['villagedog_ssr_racer'] },
+
+  // ---- 猫 8 种 ----
+  orangetabby:      { r: ['orangetabby_r_nightmarket'],   sr: ['orangetabby_sr_canteen'],      ssr: ['orangetabby_ssr_critic'] },
+  dragonli:         { r: ['dragonli_r_ratter'],           sr: ['dragonli_sr_watchman'],        ssr: ['dragonli_ssr_guard'] },
+  tuxedo:           { r: ['tuxedo_r_plumber'],            sr: ['tuxedo_sr_waiter'],            ssr: ['tuxedo_ssr_magician'] },
+  calico:           { r: ['calico_r_marketstall'],        sr: ['calico_sr_tailor'],            ssr: ['calico_ssr_designer'] },
+  britishshorthair: { r: ['britishshorthair_r_hauler'],   sr: ['britishshorthair_sr_teller'],  ssr: ['britishshorthair_ssr_earl'] },
+  ragdoll:          { r: ['ragdoll_r_busker'],            sr: ['ragdoll_sr_tuner'],            ssr: ['ragdoll_ssr_ballerina'] },
+  siamese:          { r: ['siamese_r_stoker'],            sr: ['siamese_sr_cleaner'],          ssr: ['siamese_ssr_dancer'] },
+  blackcat:         { r: ['blackcat_r_postman'],          sr: ['blackcat_sr_dj'],              ssr: ['blackcat_ssr_detective'] },
+
+  // ---- 爬宠 5 种 ----
+  turtle:           { r: ['turtle_r_latecomer'],          sr: ['turtle_sr_archivist'],         ssr: ['turtle_ssr_sage'] },
+  leopardgecko:     { r: ['leopardgecko_r_stall'],        sr: ['leopardgecko_sr_neon'],        ssr: ['leopardgecko_ssr_appraiser'] },
+  beardeddragon:    { r: ['beardeddragon_r_watchman'],    sr: ['beardeddragon_sr_chess'],      ssr: ['beardeddragon_ssr_overlord'] },
+  chameleon:        { r: ['chameleon_r_painter'],         sr: ['chameleon_sr_setpainter'],     ssr: ['chameleon_ssr_artist'] },
+  snake:            { r: ['snake_r_skiprope'],            sr: ['snake_sr_yoga'],               ssr: ['snake_ssr_healer'] },
+
+  // ---- 小宠 6 种 ----
+  hamster:          { r: ['hamster_r_wheel'],             sr: ['hamster_sr_stocktaker'],       ssr: ['hamster_ssr_hoarder'] },
+  rabbit:           { r: ['rabbit_r_thief'],              sr: ['rabbit_sr_coach'],             ssr: ['rabbit_ssr_moon'] },
+  chinchilla:       { r: ['chinchilla_r_nosand'],         sr: ['chinchilla_sr_drycleaner'],    ssr: ['chinchilla_ssr_balloon'] },
+  guineapig:        { r: ['guineapig_r_lab'],             sr: ['guineapig_sr_inspector'],      ssr: ['guineapig_ssr_singer'] },
+  hedgehog:         { r: ['hedgehog_r_brush'],            sr: ['hedgehog_sr_trimmer'],         ssr: ['hedgehog_ssr_knight'] },
+  parrot:           { r: ['parrot_r_shutout'],            sr: ['parrot_sr_callcentre'],        ssr: ['parrot_ssr_interpreter'] },
 
   // 人类组不设 R 档：吐槽自家宠物好笑，吐槽用户自己不好笑
   human_m:      {                                    sr: ['human_m_sr_office'],         ssr: ['human_m_ssr_redcarpet'] },

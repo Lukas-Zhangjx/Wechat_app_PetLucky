@@ -67,20 +67,52 @@
 
 > 这 5 张人设已分给别的犬种，但柯基的版本保留——同一 `breed_key=corgi` 下随机抽，增加复玩变化。
 
-## 后续（本轮不做）
+## 猫 / 爬宠 / 小宠分配表（人设与狗组全局不重复）
 
-云函数侧的 `breed_key` 枚举已覆盖全部四个物种并实测可正确识别，但 `PERSONA_MAP`
-里只注册了狗组和人形，**猫 / 爬宠 / 小宠目前 100% 落神秘图兜底**。补图时按下面
-的 key 命名，画完上传云存储后在 `miniprogram/utils/persona.js` 注册即可生效：
+| 物种 | 品种 | R | SR | SSR |
+|---|---|---|---|---|
+| 猫 | 橘猫 orangetabby | 夜市收摊 ✅ | 食堂打饭 ✅ | 美食评论家 ✅ |
+| 猫 | 狸花 dragonli | 下水道捕鼠 ✅ | 巡夜更夫 ✅ | 大内侍卫 ✅ |
+| 猫 | 奶牛 tuxedo | 修水管 ✅ | 西餐侍者 ✅ | 魔术师 ✅ |
+| 猫 | 三花 calico | 菜场摆摊 ✅ | 裁缝 ✅ | 时装设计师 ✅ |
+| 猫 | 英短 britishshorthair | 仓库搬运 ✅ | 银行柜员 ✅ | 伯爵 ✅ |
+| 猫 | 布偶 ragdoll | 地铁卖唱 ✅ | 钢琴调律师 ✅ | 芭蕾首席 ✅ |
+| 猫 | 暹罗 siamese | 锅炉工 ✅ | 夜班保洁 ✅ | 宫廷舞者 ✅ |
+| 猫 | 黑猫 blackcat | 雨夜送信 ✅ | 深夜电台 DJ ✅ | 大侦探 ✅ |
+| 爬宠 | 乌龟 turtle | 迟到的考生 ✅ | 档案管理员 ✅ | 长寿仙翁 ✅ |
+| 爬宠 | 豹纹守宫 leopardgecko | 断尾摆地摊 ✅ | 霓虹招牌电工 ✅ | 珠宝鉴定师 ✅ |
+| 爬宠 | 鬃狮蜥 beardeddragon | 工地看守 ✅ | 公园下棋 ✅ | 荒漠领主 ✅ |
+| 爬宠 | 变色龙 chameleon | 油漆工 ✅ | 舞台布景师 ✅ | 顶级画家 ✅ |
+| 爬宠 | 蛇 snake | 被当跳绳 ✅ | 瑜伽教练 ✅ | 医神权杖 ✅ |
+| 小宠 | 仓鼠 hamster | 跑轮血汗工厂 ✅ | 仓库盘点员 ✅ | 囤货大亨 ✅ |
+| 小宠 | 兔子 rabbit | 偷菜被抓 ✅ | 田径陪练 ✅ | 月宫捣药仙 ✅ |
+| 小宠 | 龙猫 chinchilla | 没沙的澡盆 ✅ | 干洗店店员 ✅ | 热气球旅行家 ✅ |
+| 小宠 | 荷兰猪 guineapig | 实验室小白鼠 ✅ | 草料质检员 ✅ | 歌唱家 ✅ |
+| 小宠 | 刺猬 hedgehog | 被当成刷子 ✅ | 园艺修剪工 ✅ | 铠甲骑士 ✅ |
+| 小宠 | 鹦鹉 parrot | 学舌被赶出门 ✅ | 电话客服 ✅ | 同声传译 ✅ |
 
-| 物种 | breed_key 枚举 |
-| --- | --- |
-| 猫 | `ragdoll` `britishshorthair` `americanshorthair` `siamese` `persian` `mainecoon` `scottishfold` `orangetabby` `tuxedo` `calico` `dragonli` `blackcat` |
-| 爬宠 | `turtle` `tortoise` `leopardgecko` `beardeddragon` `chameleon` `snake` `lizard` `pacmanfrog` `axolotl` |
-| 小宠 | `hamster` `rabbit` `chinchilla` `guineapig` `hedgehog` `sugarglider` `ferret` `parrot` `goldfish` |
+**全部完成**：31 个品种 × 3 档 = 93 张，加柯基随机池 5 张、柴犬 SR 变体 1 张、
+人类组 4 张、神秘兜底 1 张，云存储共 104 张，`PERSONA_MAP` 注册 103 个，无缺口。
 
-> 枚举改动要同步 `cloudfunctions/aiProxy/prompts.js` 里四份 schema 的 `breed_key`
-> 字段（四份内容相同，改时一起改）。
+### 本批画风（猫/爬宠/小宠 + 4 张狗补缺）
+
+狗组前 26 张沿用旧画风不动。本批在旧 prompt 基础上去掉「很 AI」的数码质感：
+
+```
+chibi kawaii character, very big head, tiny short body, huge round sparkly eyes, super cute.
+Painted as a hand-made children's picture book: soft flat watercolor washes on visibly
+textured paper, thin slightly uneven ink outlines, limited muted palette, matte finish.
+No digital gloss, no airbrush, no glow, no 3D shading, no photorealism,
+no realistic body proportions. 1:1 square, a few simple sparkles, no text.
+```
+
+> 注意：`chibi / 大头小身 / 超大圆眼` 这几项不能省。只写「绘本水彩」会画成写实身材，
+> 与现有立绘和产品定位都对不上。
+
+一次 prompt 可出 3-4 张（一个品种的 R/SR/SSR），比逐张生成快得多。
+但 Chrome 对同一域名的**多次自动下载**默认拦截，触发后该域名的下载权限会被置为
+「阻止」，连单张都存不下来，且页面内无法解除——必须在
+`chrome://settings/content/automaticDownloads` 把 gemini.google.com 加入允许。
 
 ## 产出规格
 
