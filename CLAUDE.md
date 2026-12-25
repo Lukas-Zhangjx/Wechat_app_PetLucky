@@ -4,9 +4,9 @@
 - **产品名称**：宠物星运本（宠物玄学算命微信小程序）
 - **框架**：原生微信小程序，JavaScript ES6+，不使用 TypeScript / uni-app / Taro
 - **样式**：WXSS + CSS 变量，不引入第三方 UI 框架
-- **AI 调用**：前端通过 `wx.request()` 直接调 DeepSeek API（`api.deepseek.com`），API Key 存于 `miniprogram/utils/env.js`（`.gitignore` 排除，不进 git）；云函数 `aiProxy` 仅用于次数校验、存档、历史记录查询
-- **生产域名白名单**：`https://api.deepseek.com` 必须加入微信公众平台 → 开发设置 → request 合法域名
+- **AI 调用**：全部在云函数 `aiProxy` 内完成（次数校验 → 调 DeepSeek → 扣次数 → 存档）。API Key 只存于 `cloudfunctions/aiProxy/env.js`（`.gitignore` 排除），**客户端不得持有任何密钥**；前端只通过 `wx.cloud.callFunction` 调用，因此无需配 request 合法域名
 - **后端**：微信云开发（CloudBase），无独立服务器
+- **云函数运行时**：必须 `Nodejs20.19`（见 `cloudbaserc.json`）。`wx-server-sdk` 的传递依赖用到了 `WritableStream` 全局对象，Node 16 没有该全局，函数会在加载阶段直接崩成 `145 code exit unexpected` 且不产生任何日志。运行时**无法原地修改**（`tcb config update fn` 会报成功但不生效），改运行时必须 `tcb fn delete` 后重新 `tcb fn deploy`
 - **数据存储**：云数据库（`user_usage`、`fortune_records`）+ 本地 `wx.storage` 缓存
 
 ## 目录结构

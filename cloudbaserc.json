@@ -7,7 +7,7 @@
       "name": "aiProxy",
       "timeout": 120,
       "memorySize": 256,
-      "runtime": "Nodejs16.13",
+      "runtime": "Nodejs20.19",
       "handler": "index.main",
       "installDependency": true
     }
