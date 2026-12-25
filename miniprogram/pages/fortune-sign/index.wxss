@@ -79,16 +79,6 @@
   box-shadow: 0 16rpx 48rpx rgba(80, 180, 130, 0.10);
 }
 
-/* ---- 未求签：签筒 ---- */
-.stick-scene {
-  position: relative;
-  width: 140rpx;
-  height: 216rpx;
-}
-.stick-scene--shaking {
-  animation: jarShake 0.22s ease-in-out infinite;
-}
-
 /* 底部光晕 */
 .jar-glow {
   position: absolute;
@@ -101,72 +91,6 @@
   background: radial-gradient(circle, rgba(245, 166, 35, 0.22), transparent 70%);
   animation: glowPulse 2.4s ease-in-out infinite;
   z-index: 0;
-}
-
-/* 签棒层（在签筒遮罩后方，仅顶部露出） */
-.sticks-layer {
-  position: absolute;
-  bottom: 28rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92rpx;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  z-index: 1;
-}
-.stick {
-  width: 11rpx;
-  border-radius: 6rpx 6rpx 2rpx 2rpx;
-  background: linear-gradient(to right, #F2D472 0%, #C89020 50%, #9A6010 100%);
-  box-shadow: 1rpx 0 4rpx rgba(100, 60, 0, 0.22);
-}
-.stk-1 { height: 148rpx; transform: rotate(-8deg);  }
-.stk-2 { height: 122rpx; transform: rotate(-1deg);  }
-.stk-3 { height: 158rpx; transform: rotate(5deg);   }
-.stk-4 { height: 134rpx; transform: rotate(-5deg);  }
-.stk-5 { height: 150rpx; transform: rotate(7deg);   }
-.stk-6 { height: 120rpx; transform: rotate(-4deg);  }
-.stk-7 { height: 142rpx; transform: rotate(3deg);   }
-
-/* 签筒主体（z-index 高于签棒，遮住签棒下半截） */
-.stick-jar {
-  position: absolute;
-  bottom: 14rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 106rpx;
-  height: 108rpx;
-  background: linear-gradient(155deg, #E09820 0%, #B07018 40%, #8A4E0E 100%);
-  border-radius: 10rpx 10rpx 20rpx 20rpx;
-  z-index: 2;
-  box-shadow:
-    inset -12rpx 0 24rpx rgba(0, 0, 0, 0.18),
-    inset 6rpx 0 14rpx rgba(255, 220, 100, 0.10),
-    0 8rpx 28rpx rgba(120, 70, 10, 0.35);
-}
-/* 木纹横纹 */
-.stick-jar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0, transparent 13rpx,
-    rgba(0, 0, 0, 0.045) 13rpx, rgba(0, 0, 0, 0.045) 14rpx
-  );
-  border-radius: inherit;
-}
-/* 签筒口沿 */
-.jar-top-rim {
-  position: absolute;
-  top: -9rpx;
-  left: -6rpx;
-  right: -6rpx;
-  height: 18rpx;
-  background: linear-gradient(to bottom, #F2C030, #C88018);
-  border-radius: 9rpx;
-  box-shadow: 0 3rpx 10rpx rgba(160, 90, 10, 0.30);
 }
 
 /* ---- 未求签：文字 ---- */
@@ -200,7 +124,6 @@
   background: linear-gradient(135deg, #C8AAED, #9B72D4);
   box-shadow: 0 10rpx 36rpx rgba(184, 158, 212, 0.45);
 }
-.draw-btn-icon { font-size: 54rpx; }
 .draw-btn-text {
   font-size: 36rpx;
   font-weight: bold;
@@ -249,7 +172,7 @@
   color: var(--color-text-sub);
 }
 
-.revealed-scroll { font-size: 76rpx; }
+.revealed-stick { width: 110rpx; }
 
 /* ---- 已求签：签文区 ---- */
 .sign-inner {
@@ -310,4 +233,23 @@
   20%       { transform: rotate(-10deg) translateX(-4rpx); }
   50%       { transform: rotate(10deg)  translateX(4rpx);  }
   80%       { transform: rotate(-7deg)  translateX(-2rpx); }
+}
+
+/* ---- 未求签：签筒 ---- */
+.stick-scene {
+  position: relative;
+  width: 180rpx;
+  display: flex;
+  justify-content: center;
+}
+.stick-scene--shaking {
+  animation: jarShake 0.22s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+/* 签筒插画 */
+.jar-img {
+  width: 150rpx;
+  position: relative;
+  z-index: 1;
 }

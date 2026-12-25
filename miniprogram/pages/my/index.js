@@ -1,6 +1,10 @@
-const { checkUsage, getRecords } = require('../../utils/api');
+const { checkUsage, claimProfileBonus } = require('../../utils/api');
+const { getFortuneRecords } = require('../../utils/storage');
 const { getPetType, PET_TYPES } = require('../../utils/fortune');
 const { getPets, savePet, deletePet } = require('../../utils/petProfile');
+
+// 云函数未响应时的兜底额度，真实值以 checkUsage 返回为准
+const FALLBACK_REMAINING = 1;
 
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
@@ -23,14 +27,18 @@ Page({
     ageOptions: AGE_OPTIONS,
     petTypeOptions: [],
 
-    // ===== 算命记录 =====
+    // ===== 解读记录 =====
     records: [],
-    remaining: 5,
+    remaining: FALLBACK_REMAINING,
     expandedId: null,
+
+    // 当前发布版本号，展示在页面底部便于确认线上版本
+    version: '',
   },
 
   onShow() {
     getApp().loadFont();
+    this.setData({ version: getApp().globalData.version });
     this._loadPets();
     this._loadRecords();
     this._loadUsage();
@@ -152,6 +160,27 @@ Page({
     savePet(pet);
     this.setData({ showPetForm: false });
     this._loadPets();
+    this._tryClaimBonus(pet);
+  },
+
+  /** 档案填满六项即可换当日一次额度，服务端校验并限发一次 */
+  async _tryClaimBonus(pet) {
+    const complete = ['petName', 'petGender', 'petBreed', 'petColor', 'petAge', 'petPhoto']
+      .every(k => String(pet[k] || '').trim() !== '');
+    if (!complete) {
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      return;
+    }
+    try {
+      const res = await claimProfileBonus(pet);
+      if (res?.granted) {
+        this.setData({ remaining: res.remaining ?? this.data.remaining });
+        wx.showToast({ title: '档案完善，今日 +1 次 🎉', icon: 'none', duration: 2200 });
+        return;
+      }
+    } catch (e) {
+      // 领取失败不影响保存结果
+    }
     wx.showToast({ title: '保存成功', icon: 'success' });
   },
 
@@ -172,7 +201,7 @@ Page({
     });
   },
 
-  // 从档案直接进入算命（跳过填写表单）
+  // 从档案直接进入解读（跳过填写表单）
   onStartFortuneFromPet(e) {
     const { id } = e.currentTarget.dataset;
     const pet = this.data.pets.find(p => p.id == id);
@@ -186,33 +215,29 @@ Page({
       petPhoto: pet.petPhoto || '',
     };
     wx.navigateTo({
-      url: `/pages/pet-quiz/index?type=${pet.type}&mode=destiny&skipForm=1`,
+      url: `/pages/pet-quiz/index?type=${pet.type}&skipForm=1`,
     });
   },
 
-  // ──────── 算命记录 ────────
+  // ──────── 解读记录 ────────
 
-  async _loadRecords() {
-    try {
-      const res = await getRecords();
-      const records = (res.records || []).map((r) => ({
-        ...r,
-        petEmoji: getPetType(r.petType)?.emoji || '🐾',
-        dateLabel: this._formatDate(r.created_at),
-        fortuneType: r.result?.fortune_type || '',
-        rarity: r.result?.rarity || 'R',
-        data: r.result,
-      }));
-      this.setData({ records });
-    } catch (e) {
-      // 云函数未部署时不报错
-    }
+  // 历史读本地存档（utils/storage.js），不走云端。
+  // 解读内容只给用户自己回看，云端没有任何一方需要读它；少存一份与 openid
+  // 关联的内容，隐私保护指引要申报的也少一项。额度 user_usage 仍在云端，
+  // 放本地清一下缓存就是无限次免费调 AI。
+  _loadRecords() {
+    const records = getFortuneRecords().map((r) => ({
+      ...r,
+      petEmoji: getPetType(r.petType)?.emoji || '🐾',
+      dateLabel: this._formatDate(r.createdAt),
+    }));
+    this.setData({ records });
   },
 
   async _loadUsage() {
     try {
       const res = await checkUsage();
-      this.setData({ remaining: res.remaining ?? 5 });
+      this.setData({ remaining: res.remaining ?? FALLBACK_REMAINING });
     } catch (e) {
       // ignore
     }
@@ -225,6 +250,22 @@ Page({
 
   onGoFortune() {
     wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格！',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/share_cover.jpg',
+    };
   },
 
   _formatDate(ts) {

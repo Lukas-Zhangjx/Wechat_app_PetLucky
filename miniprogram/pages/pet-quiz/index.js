@@ -1,12 +1,14 @@
 const { getRandomQuestions } = require('./questions');
 const { getPets } = require('../../utils/petProfile');
 
+// 题目只用于给 AI 提供性格倾向，3 题足够；再多属于边际价值递减的前置摩擦
+const QUIZ_LENGTH = 3;
+
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
 Page({
   data: {
     petType: 'dog',
-    mode: 'daily',
 
     // ===== Step 0：基本信息 =====
     showForm: true,
@@ -34,8 +36,7 @@ Page({
   onLoad(options) {
     getApp().loadFont?.();
     const petType = options.type || 'dog';
-    const mode = options.mode || 'daily';
-    const questions = getRandomQuestions(petType, 10);
+    const questions = getRandomQuestions(petType, QUIZ_LENGTH);
 
     // 检查同类已保存宠物，用于快速加载
     const savedPets = getPets().filter(p => p.type === petType);
@@ -45,7 +46,7 @@ Page({
       const info = getApp().globalData.petInfo || {};
       const ageIdx = AGE_OPTIONS.indexOf(info.petAge || '');
       this.setData({
-        petType, mode, questions, savedPets,
+        petType, questions, savedPets,
         showForm: false,
         petName:   info.petName   || '',
         petGender: info.petGender || '',
@@ -56,7 +57,7 @@ Page({
         ageIndex:  ageIdx >= 0 ? ageIdx : 0,
       });
     } else {
-      this.setData({ petType, mode, questions, savedPets });
+      this.setData({ petType, questions, savedPets });
     }
   },
 
@@ -81,8 +82,6 @@ Page({
   // ===== 表单处理 =====
   onNameInput(e)   { this.setData({ petName: e.detail.value }); },
   onGenderSelect(e){ this.setData({ petGender: e.currentTarget.dataset.gender }); },
-  onBreedInput(e)  { this.setData({ petBreed: e.detail.value }); },
-  onColorInput(e)  { this.setData({ petColor: e.detail.value }); },
   onAgeChange(e) {
     const idx = e.detail.value;
     this.setData({ ageIndex: idx, petAge: idx === 0 ? '' : AGE_OPTIONS[idx] });
@@ -143,31 +142,37 @@ Page({
   },
 
   onStartFortune() {
-    const { petType, mode, petName, answers } = this.data;
+    const { petType, petName, answers } = this.data;
     this._savePetInfo();
     getApp().globalData.quizAnswers = answers;
     wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}`,
+      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}`,
     });
   },
 
   // 测试中途跳过 → 不带答案，正常上传照片
   onSkip() {
-    const { petType, mode, petName } = this.data;
+    const { petType, petName } = this.data;
     this._savePetInfo();
     getApp().globalData.quizAnswers = null;
     wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}`,
+      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}`,
     });
   },
 
-  // 测试完成后跳过照片 → 带着答案，自动跳过上传直接算
-  onSkipPhoto() {
-    const { petType, mode, petName, answers } = this.data;
-    this._savePetInfo();
-    getApp().globalData.quizAnswers = answers;
-    wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&mode=${mode}&petName=${encodeURIComponent(petName.trim())}&skipPhoto=1`,
-    });
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格！',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/share_cover.jpg',
+    };
   },
 });

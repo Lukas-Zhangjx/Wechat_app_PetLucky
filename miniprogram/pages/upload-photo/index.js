@@ -2,6 +2,9 @@ const { getPetType } = require('../../utils/fortune');
 const { callFortune, checkUsage } = require('../../utils/api');
 const { saveFortuneRecord } = require('../../utils/storage');
 
+// 云函数未响应时的兜底额度，真实值以 checkUsage 返回为准
+const FALLBACK_REMAINING = 1;
+
 const AGE_OPTIONS = ['不填写', '< 1岁', '1岁', '2岁', '3岁', '4岁', '5岁', '6岁', '7岁以上'];
 
 Page({
@@ -17,17 +20,14 @@ Page({
     ageOptions: AGE_OPTIONS,
     ageIndex: 0,
     loading: false,
-    remaining: 5,
+    remaining: FALLBACK_REMAINING,
     submitDisabled: false,
-    fortuneMode: 'daily',
   },
 
   onLoad(options) {
     getApp().loadFont();
     const petType = getPetType(options.type || 'dog');
-    const mode = options.mode || 'daily';
-    const modeLabel = mode === 'destiny' ? '命格解读' : '今日求签';
-    wx.setNavigationBarTitle({ title: `${petType.name} · ${modeLabel}` });
+    wx.setNavigationBarTitle({ title: `${petType.name} · 性格解读` });
 
     // 从上一步（性格测试页）读取已填写的宠物信息
     const petInfo = getApp().globalData.petInfo || {};
@@ -36,7 +36,6 @@ Page({
     const savedPhoto = petInfo.petPhoto || '';
     this.setData({
       petType,
-      fortuneMode: mode,
       petName:      petInfo.petName   || '',
       petGender:    petInfo.petGender || '',
       petBreed:     petInfo.petBreed  || '',
@@ -46,17 +45,24 @@ Page({
       imagePreview: savedPhoto,
     });
     this._checkUsage();
+    // 档案照片只给了本地路径，需补算 base64，否则提交校验会误拦
+    if (savedPhoto) this._loadBase64(savedPhoto);
+  },
 
-    // 从测试完成页点「不传照片直接算」过来，自动跳过上传
-    if (options.skipPhoto === '1') {
-      setTimeout(() => this.onSkipPhoto(), 300);
+  /** 把已有本地图片补算成 base64，失败则清空预览让用户重选 */
+  async _loadBase64(filePath) {
+    try {
+      const { base64, tempFilePath } = await this._compressToLimit(filePath);
+      this.setData({ imageBase64: base64, imagePreview: tempFilePath });
+    } catch (e) {
+      this.setData({ imagePreview: '', imageBase64: '' });
     }
   },
 
   async _checkUsage() {
     try {
       const res = await checkUsage();
-      const remaining = res.remaining ?? 5;
+      const remaining = res.remaining ?? FALLBACK_REMAINING;
       this.setData({ remaining });
       if (remaining <= 0) {
         this.setData({ submitDisabled: true });
@@ -66,8 +72,6 @@ Page({
           showCancel: false,
           confirmText: '好的',
         });
-      } else if (remaining === 1) {
-        wx.showToast({ title: `今日仅剩 ${remaining} 次，好好珍惜哦～`, icon: 'none', duration: 2000 });
       }
     } catch (e) {
       // 网络异常不阻断上传流程
@@ -81,7 +85,6 @@ Page({
     for (const quality of [70, 50, 30]) {
       const res = await wx.compressImage({ src, quality });
       const base64 = wx.getFileSystemManager().readFileSync(res.tempFilePath, 'base64');
-      console.log(`[Compress] quality=${quality} base64=${(base64.length / 1024).toFixed(1)}KB`);
       if (base64.length <= MAX_B64 || quality === 30) {
         return { base64, tempFilePath: res.tempFilePath };
       }
@@ -89,12 +92,19 @@ Page({
     }
   },
 
-  async onChoosePhoto() {
+  /** 从相册选 */
+  onChooseFromAlbum() { this._pickImage('album'); },
+
+  /** 直接调相机拍 */
+  onTakePhoto() { this._pickImage('camera'); },
+
+  /** @param {'album'|'camera'} source */
+  async _pickImage(source) {
     try {
       const res = await wx.chooseMedia({
         count: 1,
         mediaType: ['image'],
-        sourceType: ['album', 'camera'],
+        sourceType: [source],
         camera: 'back',
         sizeType: ['compressed'],
       });
@@ -134,15 +144,8 @@ Page({
 
   onColorInput(e) { this.setData({ petColor: e.detail.value }); },
 
-  onSkipPhoto() {
-    // 跳过手动上传，但保留档案照片（如果有）
-    const petPhoto = getApp().globalData.petInfo?.petPhoto || '';
-    this.setData({ imagePreview: petPhoto, imageBase64: '' });
-    this.onSubmit();
-  },
-
   async onSubmit() {
-    const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading, fortuneMode } = this.data;
+    const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading } = this.data;
     if (submitDisabled || loading) return;
 
     if (!petName || !petName.trim()) {
@@ -153,19 +156,13 @@ Page({
       wx.showToast({ title: '请选择宠物性别', icon: 'none', duration: 2000 });
       return;
     }
-
-    if (!petBreed) {
-      const { confirm } = await wx.showModal({
-        title: '喵仙道人有话说',
-        content: '填写品种可以让喵仙道人给出更精准的毒舌评价哦 😏\n\n现在继续也可以，但效果可能没那么准～',
-        confirmText: '继续算',
-        cancelText: '去填一下',
-      });
-      if (!confirm) return;
+    // 照片是 AI 识别品种、毛色、神态的唯一来源，没有它结果质量断崖式下降
+    if (!imageBase64) {
+      wx.showToast({ title: '请先上传一张照片', icon: 'none', duration: 2000 });
+      return;
     }
 
     this.setData({ loading: true });
-    console.log('[Submit] 开始调用，petType:', petType.id);
     try {
       const quizAnswers = getApp().globalData.quizAnswers || null;
       const result = await callFortune({
@@ -175,31 +172,35 @@ Page({
         petGender,
         petBreed: petBreed.trim(),
         petColor: petColor.trim(),
-        mode: fortuneMode,
         quizAnswers,
+        imageBase64,
       });
-      console.log('[Submit] 调用成功', result);
 
       saveFortuneRecord({ petType: petType.id, petName, data: result });
 
       const app = getApp();
-      // 优先用档案照片，其次用本页上传的照片，实在没有才留空
-      const petInfo = app.globalData.petInfo || {};
-      const resultPhoto = petInfo.petPhoto || this.data.imagePreview || '';
       app.globalData.lastResult = {
         result,
         petType: petType.id,
         petName,
         petEmoji: petType.emoji,
         petImg: petType.img,
-        mode: fortuneMode,
-        userPhoto: resultPhoto,
       };
 
       wx.redirectTo({ url: '/pages/result/index' });
     } catch (e) {
       console.error('Fortune error:', e.message || e.errMsg || JSON.stringify(e));
       this.setData({ loading: false });
+      if (e.code === 'LIMIT_EXCEEDED') {
+        this.setData({ submitDisabled: true, remaining: 0 });
+        wx.showModal({
+          title: '今日次数已用完 🌙',
+          content: '喵仙道人今日已卸甲，明日12:00再来吧～',
+          showCancel: false,
+          confirmText: '好的',
+        });
+        return;
+      }
       wx.showModal({
         title: '出了点问题',
         content: '喵仙道人打盹了，再试一次？',
@@ -208,5 +209,21 @@ Page({
         success: (r) => { if (r.confirm) this.onSubmit(); },
       });
     }
+  },
+
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格！',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/share_cover.jpg',
+    };
   },
 });

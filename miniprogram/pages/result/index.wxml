@@ -7,118 +7,37 @@
       <view class="rarity-row">
         <text class="rarity-badge {{rarityClass}}">{{result.rarity}}</text>
       </view>
-      <!-- 宠物照片：优先显示用户上传真实照片，否则用卡哇伊插图 -->
+      <!-- 头图固定展示按品种+稀有度抽到的专属立绘。
+           这里不放用户上传的原图：立绘才是稀有度的视觉载体，
+           放原图的话 SSR 和 R 看起来一模一样，抽卡的爽点就没了。 -->
       <view class="pet-avatar-wrap">
         <view class="pet-avatar-glow {{rarityClass}}--glow"></view>
-        <image
-          class="pet-avatar-img {{generatedImg ? 'pet-avatar-img--generated' : ''}}"
-          src="{{generatedImg || petImg}}"
-          mode="aspectFill"
-        ></image>
-        <view class="pet-avatar-stars" wx:if="{{!generatedImg}}">
+        <image class="pet-avatar-img" src="{{personaImg || petImg}}" mode="aspectFill"></image>
+        <view class="pet-avatar-stars">
           <text class="avatar-star s1">✦</text>
           <text class="avatar-star s2">✿</text>
           <text class="avatar-star s3">✦</text>
         </view>
-        <view class="generated-badge" wx:if="{{generatedImg}}">📸 TA的真实照片</view>
+        <!-- 品种未识别：天机不可测 -->
+        <view class="mystery-badge" wx:if="{{personaMystery}}">{{personaLine}}</view>
       </view>
       <text class="fortune-type">{{result.fortune_type}}</text>
-      <text class="fortune-desc">{{result.description}}</text>
+      <text class="fortune-desc">{{result.character_reading}}</text>
       <text class="pet-name-label">✨ {{petName}} ✨</text>
     </view>
 
-    <!-- ===== 今日求签内容 ===== -->
-    <block wx:if="{{mode === 'daily'}}">
-
-      <!-- 今日总运 + 幸运 -->
-      <view class="card info-card">
-        <text class="card-title">📊 今日运势总览</text>
-        <view class="fortune-row">
-          <text class="row-label">综合运势</text>
-          <star-rating value="{{result.daily_fortune}}" size="normal"></star-rating>
-        </view>
-        <view class="fortune-row">
-          <text class="row-label">🍖 幸运零食</text>
-          <text class="row-value">{{result.lucky_snack}}</text>
-        </view>
-        <view class="fortune-row">
-          <text class="row-label">🎨 幸运颜色</text>
-          <view class="color-row">
-            <view class="color-dot" style="background:{{result.lucky_color_hex}}"></view>
-            <text class="row-value">{{result.lucky_color}}</text>
-          </view>
-        </view>
-        <view class="fortune-row" wx:if="{{result.lucky_timing}}">
-          <text class="row-label">⏰ 最佳时机</text>
-          <text class="row-value timing-val">{{result.lucky_timing}}</text>
-        </view>
-      </view>
-
-      <!-- 早中晚运势 -->
-      <view class="card timeline-card">
-        <text class="card-title">🕐 今日时辰运势</text>
-        <view class="timeline-item">
-          <view class="timeline-dot dot--morning">早</view>
-          <view class="timeline-content">
-            <text class="timeline-label">上午运势</text>
-            <text class="timeline-text">{{result.morning}}</text>
-          </view>
-        </view>
-        <view class="timeline-item">
-          <view class="timeline-dot dot--afternoon">午</view>
-          <view class="timeline-content">
-            <text class="timeline-label">下午运势</text>
-            <text class="timeline-text">{{result.afternoon}}</text>
-          </view>
-        </view>
-        <view class="timeline-item">
-          <view class="timeline-dot dot--evening">晚</view>
-          <view class="timeline-content">
-            <text class="timeline-label">夜间运势</text>
-            <text class="timeline-text">{{result.evening}}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 影视梗 -->
-      <view class="card pop-card" wx:if="{{result.pop_culture_ref}}">
-        <text class="card-title">🎬 今日命格彩蛋</text>
-        <text class="pop-text">{{result.pop_culture_ref}}</text>
-      </view>
-
-      <!-- 今日宜/忌 -->
-      <view class="card do-dont-card">
-        <view class="do-col">
-          <text class="do-title">✅ 今日宜</text>
-          <view wx:for="{{result.do_list}}" wx:key="*this" class="do-item">
-            <text class="do-check">✓</text>
-            <text class="do-text">{{item}}</text>
-          </view>
-        </view>
-        <view class="divider-v"></view>
-        <view class="dont-col">
-          <text class="dont-title">❌ 今日忌</text>
-          <view wx:for="{{result.dont_list}}" wx:key="*this" class="dont-item">
-            <text class="dont-cross">✗</text>
-            <text class="dont-text">{{item}}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 今日灵签 -->
-      <view class="card sign-result-card">
-        <text class="sign-title">📜 今日灵签</text>
-        <text class="sign-content">{{result.fortune_sign}}</text>
-      </view>
-
-    </block>
-
     <!-- ===== 命格解读内容 ===== -->
-    <block wx:else>
+    <block>
 
-      <!-- 性格命理 -->
+      <!-- 用户在选择页点错了类型：已按照片里的真实物种解读，这里顺带点破 -->
+      <view class="species-note" wx:if="{{result.species_note}}">
+        <text class="species-note-icon">👀</text>
+        <text class="species-note-text">{{result.species_note}}</text>
+      </view>
+
+      <!-- 性格解读 -->
       <view class="card destiny-card">
-        <text class="card-title">🌟 天生命理</text>
+        <text class="card-title">🌟 天生性格</text>
         <text class="destiny-text">{{result.character_reading}}</text>
       </view>
 
@@ -164,9 +83,9 @@
         <text class="destiny-text bond-text">{{result.bond_with_owner}}</text>
       </view>
 
-      <!-- 命理总签 -->
+      <!-- 性格总结 -->
       <view class="card sign-result-card">
-        <text class="sign-title">📜 命理总签</text>
+        <text class="sign-title">📜 性格总结</text>
         <text class="sign-content">{{result.fortune_sign}}</text>
       </view>
 
@@ -183,6 +102,11 @@
       </button>
     </view>
     <text class="result-disclaimer">✦ AI 生成内容，仅供娱乐，请勿过度解读 ✦</text>
+
+    <!-- 吐槽入口：结果页是用户最有表达欲的时刻，比藏在「我的」页底部转化高 -->
+    <view class="result-feedback">
+      <button class="result-feedback-btn" open-type="feedback">算得不准？吐槽一下 →</button>
+    </view>
 
   <!-- 隐藏 Canvas，用于绘制分享卡片 -->
   <canvas

@@ -175,6 +175,26 @@
   letter-spacing: 2rpx;
 }
 
+/* ---- 物种点错提示 ---- */
+/* 比普通卡片轻，不抢命格内容的戏；用强调色描边表示「这是句玩笑」而非报错 */
+.species-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin: 0 0 24rpx;
+  padding: 20rpx 24rpx;
+  background: var(--color-card-bg2);
+  border: 2rpx dashed var(--color-accent);
+  border-radius: 20rpx;
+}
+.species-note-icon { font-size: 30rpx; line-height: 1.6; }
+.species-note-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}
+
 /* ---- 通用卡片标题 ---- */
 .card-title {
   display: block;
@@ -288,27 +308,6 @@
   box-shadow: 0 4rpx 16rpx rgba(155,114,212,0.35);
 }
 .btn-save-img::after { border: none; }
-
-/* ---- 用户真实照片专属样式 ---- */
-.pet-avatar-img--generated {
-  width: 260rpx;
-  height: 260rpx;
-  border-radius: 50%;
-  box-shadow: 0 8rpx 32rpx rgba(0,0,0,0.15);
-}
-.generated-badge {
-  position: absolute;
-  bottom: -10rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #C8AAED, #B89ED4);
-  color: #fff;
-  font-size: 20rpx;
-  padding: 4rpx 18rpx;
-  border-radius: 20rpx;
-  white-space: nowrap;
-  box-shadow: 0 2rpx 8rpx rgba(184,158,212,0.45);
-}
 
 /* ---- 早中晚时辰卡 ---- */
 .timeline-card { padding: 32rpx 36rpx; }
@@ -466,3 +465,40 @@
   0%, 100% { transform: translateY(0) scale(1); }
   50%       { transform: translateY(-12rpx) scale(1.04); }
 }
+
+/* ===== 品种未识别时的「跳出三界外」标签 ===== */
+.mystery-badge {
+  position: absolute;
+  bottom: -14rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #7B5BA6, #4A3570);
+  color: #FFE9B8;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  box-shadow: 0 4rpx 16rpx rgba(74, 53, 112, 0.35);
+}
+
+/* ===== 结果页吐槽入口 ===== */
+.result-feedback {
+  text-align: center;
+  padding: 0 0 40rpx;
+}
+.result-feedback-btn {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  line-height: 1.6;
+  padding: 10rpx 32rpx;
+  margin: 0;
+  background: transparent;
+  border: 2rpx solid var(--color-border);
+  border-radius: 32rpx;
+  font-size: 22rpx;
+  color: var(--color-text-sub);
+  letter-spacing: 1rpx;
+}
+.result-feedback-btn::after { border: none; }

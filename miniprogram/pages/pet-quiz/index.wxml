@@ -66,34 +66,6 @@
       </view>
       <view class="divider"></view>
 
-      <!-- 品种 -->
-      <view class="form-row">
-        <text class="form-label">品种 <text class="recommend">推荐</text></text>
-        <input
-          class="form-input"
-          placeholder="品种越精确，毒舌越到位"
-          placeholder-class="input-ph"
-          value="{{petBreed}}"
-          bindinput="onBreedInput"
-          maxlength="30"
-        />
-      </view>
-      <view class="divider"></view>
-
-      <!-- 毛色 -->
-      <view class="form-row">
-        <text class="form-label">毛色 <text class="recommend">推荐</text></text>
-        <input
-          class="form-input"
-          placeholder="如：金棕色、黑白花、橘色…"
-          placeholder-class="input-ph"
-          value="{{petColor}}"
-          bindinput="onColorInput"
-          maxlength="20"
-        />
-      </view>
-      <view class="divider"></view>
-
       <!-- 年龄 -->
       <view class="form-row">
         <text class="form-label">年龄 <text class="recommend">推荐</text></text>
@@ -106,7 +78,7 @@
 
     <view class="form-submit safe-bottom">
       <button class="btn-primary" bindtap="onInfoSubmit">填好了，开始性格测试 →</button>
-      <text class="form-skip" bindtap="onSkip">跳过测试，直接算命 →</text>
+      <text class="form-skip" bindtap="onSkip">跳过测试，直接解读 →</text>
     </view>
 
   </block>
@@ -143,7 +115,7 @@
     </view>
 
     <!-- 跳过 -->
-    <text class="skip-text" bindtap="onSkip">跳过测试，直接算命 →</text>
+    <text class="skip-text" bindtap="onSkip">跳过测试，直接解读 →</text>
 
   </block>
 
@@ -162,11 +134,10 @@
         </view>
       </view>
 
-      <text class="finish-hint">接下来上传一张照片，本仙为TA批命 ✨</text>
+      <text class="finish-hint">接下来上传一张照片，本仙为TA解读 ✨</text>
 
       <view class="finish-btns safe-bottom">
-        <button class="btn-primary" bindtap="onStartFortune">上传照片，开始算命！📜</button>
-        <button class="btn-secondary" bindtap="onSkipPhoto">😾 不传照片，直接算命</button>
+        <button class="btn-primary" bindtap="onStartFortune">上传照片，开始解读！📜</button>
       </view>
     </view>
 

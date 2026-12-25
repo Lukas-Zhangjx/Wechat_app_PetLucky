@@ -18,7 +18,6 @@ function saveFortuneRecord(record) {
     petName: record.petName,
     fortuneType: record.data.fortune_type,
     rarity: record.data.rarity,
-    dailyFortune: record.data.daily_fortune,
     createdAt: new Date().toISOString(),
     data: record.data,
   });

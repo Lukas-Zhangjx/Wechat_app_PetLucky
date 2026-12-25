@@ -44,4 +44,20 @@ Page({
     // 返回到首页
     wx.reLaunch({ url: '/pages/index/index' });
   },
+
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格！',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/share_cover.jpg',
+    };
+  },
 });

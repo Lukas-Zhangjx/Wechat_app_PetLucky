@@ -28,11 +28,11 @@
         <view class="slip-divider"></view>
         <text class="slip-main-char">签</text>
         <view class="slip-divider"></view>
-        <text class="slip-brand">爪爪运</text>
+        <text class="slip-brand">星运本</text>
       </view>
     </view>
 
-    <text class="welcome-title">爪爪运</text>
+    <text class="welcome-title">宠物星运本</text>
     <text class="welcome-sub">✨ 毛孩子的命运小秘密 ✨</text>
   </view>
 
@@ -55,7 +55,7 @@
     <!-- Banner：插画铺满，标题叠加在上方 -->
     <view class="banner">
       <view class="banner-header">
-        <text class="banner-app-name">宠物玄学小程序</text>
+        <text class="banner-app-name">宠物趣味性格测试</text>
         <text class="banner-tagline">🐾 看看毛孩子的命运小秘密</text>
       </view>
       <image class="banner-img" src="/images/banner.jpg" mode="aspectFill"></image>
@@ -64,7 +64,7 @@
     <!-- CTA 按钮 -->
     <view class="cta-wrap">
       <button class="btn-primary cta-btn" bindtap="onStartFortune">
-        ✦ 开始为TA算一卦 ✦
+        ✦ 开始为TA测一下 ✦
       </button>
     </view>
 
@@ -78,9 +78,8 @@
           data-type="{{item.id}}"
           bindtap="onShortcutTap"
         >
-          <image class="shortcut-img" src="/images/pet_{{item.id}}.png" mode="aspectFit"></image>
+          <image class="shortcut-img" src="/images/pet_{{item.id}}.jpg" mode="aspectFit"></image>
           <text class="shortcut-name">{{item.name}}</text>
-          <text class="shortcut-method">{{item.method}}</text>
         </view>
       </view>
     </view>
@@ -108,31 +107,6 @@
           <text class="sign-grade-text">{{todaySignGrade}}</text>
         </view>
         <text class="sign-text">{{todaySign}}</text>
-      </view>
-    </view>
-
-    <!-- 更多功能预留 -->
-    <view class="section">
-      <text class="section-title">✨ 更多功能</text>
-      <view class="future-grid">
-        <view class="future-item future-item--pink">
-          <view class="future-emoji-duo">
-            <text class="duo-person">🧑</text>
-            <text class="duo-pet">🐕</text>
-          </view>
-          <text class="future-name">主宠缘分</text>
-          <text class="future-badge">即将上线</text>
-        </view>
-        <view class="future-item future-item--yellow">
-          <text class="future-emoji">🐾</text>
-          <text class="future-name">宠物配对</text>
-          <text class="future-badge">即将上线</text>
-        </view>
-        <view class="future-item future-item--purple">
-          <text class="future-emoji">🌟</text>
-          <text class="future-name">星座运势</text>
-          <text class="future-badge">即将上线</text>
-        </view>
       </view>
     </view>
 

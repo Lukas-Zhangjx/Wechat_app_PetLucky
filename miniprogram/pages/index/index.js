@@ -1,8 +1,8 @@
 const PET_SHORTCUTS = [
-  { id: 'dog',    name: '狗狗', method: '鼻纹算命', emoji: '🐶' },
-  { id: 'cat',    name: '猫咪', method: '肉垫占卜', emoji: '🐱' },
-  { id: 'rabbit', name: '兔子', method: '耳朵运势', emoji: '🐰' },
-  { id: 'small',  name: '小宠', method: '综合测算', emoji: '🐹' },
+  { id: 'dog',    name: '狗狗', emoji: '🐶' },
+  { id: 'cat',    name: '猫咪', emoji: '🐱' },
+  { id: 'reptile', name: '爬宠', emoji: '🦎' },
+  { id: 'small',  name: '小宠', emoji: '🐹' },
 ];
 
 Page({
@@ -47,10 +47,26 @@ Page({
 
   onShortcutTap(e) {
     const { type } = e.currentTarget.dataset;
-    wx.navigateTo({ url: `/pages/pet-quiz/index?type=${type}&mode=destiny` });
+    wx.navigateTo({ url: `/pages/pet-quiz/index?type=${type}` });
   },
 
   onViewSign() {
     wx.switchTab({ url: '/pages/fortune-sign/index' });
+  },
+
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格！',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🐾 测测你家毛孩子是什么性格',
+      imageUrl: '/images/share_cover.jpg',
+    };
   },
 });

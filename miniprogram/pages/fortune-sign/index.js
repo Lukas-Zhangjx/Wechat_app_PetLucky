@@ -80,4 +80,20 @@ Page({
     this.setData({ shakeAnim: true });
     setTimeout(() => this.setData({ shakeAnim: false }), 800);
   },
+
+  /** 分享小程序：统一落地到首页 */
+  onShareAppMessage() {
+    return {
+      title: '🌿 今日灵签，看看毛孩子的运势如何～',
+      path: '/pages/index/index',
+    };
+  },
+
+  /** 分享到朋友圈 */
+  onShareTimeline() {
+    return {
+      title: '🌿 今日签语，看看毛孩子的运气',
+      imageUrl: '/images/share_cover.jpg',
+    };
+  },
 });

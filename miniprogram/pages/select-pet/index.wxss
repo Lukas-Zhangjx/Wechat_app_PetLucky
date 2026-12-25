@@ -128,16 +128,6 @@
   letter-spacing: 2rpx;
   font-family: var(--font-title);
 }
-.pet-method {
-  display: inline-block;
-  font-size: 22rpx;
-  color: var(--color-primary);
-  font-weight: 600;
-  background: var(--color-primary-light);
-  border-radius: 20rpx;
-  padding: 4rpx 16rpx;
-  margin-top: 12rpx;
-}
 .pet-desc {
   display: block;
   font-size: 22rpx;
