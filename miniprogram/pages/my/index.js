@@ -1,4 +1,5 @@
-const { checkUsage, claimProfileBonus, getRecords } = require('../../utils/api');
+const { checkUsage, claimProfileBonus } = require('../../utils/api');
+const { getFortuneRecords } = require('../../utils/storage');
 const { getPetType, PET_TYPES } = require('../../utils/fortune');
 const { getPets, savePet, deletePet } = require('../../utils/petProfile');
 
@@ -220,21 +221,17 @@ Page({
 
   // ──────── 解读记录 ────────
 
-  async _loadRecords() {
-    try {
-      const res = await getRecords();
-      const records = (res.records || []).map((r) => ({
-        ...r,
-        petEmoji: getPetType(r.petType)?.emoji || '🐾',
-        dateLabel: this._formatDate(r.created_at),
-        fortuneType: r.result?.fortune_type || '',
-        rarity: r.result?.rarity || 'R',
-        data: r.result,
-      }));
-      this.setData({ records });
-    } catch (e) {
-      // 云函数未部署时不报错
-    }
+  // 历史读本地存档（utils/storage.js），不走云端。
+  // 解读内容只给用户自己回看，云端没有任何一方需要读它；少存一份与 openid
+  // 关联的内容，隐私保护指引要申报的也少一项。额度 user_usage 仍在云端，
+  // 放本地清一下缓存就是无限次免费调 AI。
+  _loadRecords() {
+    const records = getFortuneRecords().map((r) => ({
+      ...r,
+      petEmoji: getPetType(r.petType)?.emoji || '🐾',
+      dateLabel: this._formatDate(r.createdAt),
+    }));
+    this.setData({ records });
   },
 
   async _loadUsage() {

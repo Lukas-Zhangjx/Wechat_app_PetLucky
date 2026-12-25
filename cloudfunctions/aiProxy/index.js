@@ -151,7 +151,7 @@ async function handleCheckUsage(openid) {
 /**
  * 入参：{ petType, petName, petAge, petGender, petBreed, petColor, quizAnswers, imageBase64 }
  * 返回：{ ok: true, result, remaining } 或 { ok: false, code, message }
- * 顺序：校验次数 → 调 AI → 扣次数 → 存档，确保失败不扣次数
+ * 顺序：校验次数 → 调 AI → 扣次数，确保 AI 失败时不扣次数
  */
 async function handleFortune(openid, event) {
   const {
@@ -197,19 +197,9 @@ async function handleFortune(openid, event) {
     }
   }
 
-  // 4. 存档失败不影响返回结果
-  await db.collection('fortune_records').add({
-    data: {
-      openid,
-      petType:   petType   || '',
-      petName:   petName   || '',
-      petBreed:  petBreed  || '',
-      petGender: petGender || '',
-      hasPhoto:  Boolean(imageBase64),
-      result,
-      created_at: Date.now(),
-    },
-  }).catch(e => console.error('Save record failed:', e.message));
+  // 解读历史改存客户端本地（miniprogram/utils/storage.js），云端不再留存与 openid
+  // 关联的解读内容：历史只给用户自己回看，云端没有任何一方需要读它。
+  // 额度 user_usage 仍然必须留在云端，否则清缓存即可无限免费调用。
 
   const used = (usageDoc?.count || 0) + 1;
   return { ok: true, result, remaining: Math.max(0, getEffectiveLimit(usageDoc) - used) };
@@ -246,20 +236,6 @@ async function handleClaimProfileBonus(openid, event) {
   return { ok: true, granted: true, remaining: BASE_LIMIT + PROFILE_BONUS - used };
 }
 
-/** 返回该用户最近 20 条记录 */
-async function handleGetRecords(openid) {
-  try {
-    const { data } = await db.collection('fortune_records')
-      .where({ openid })
-      .orderBy('created_at', 'desc')
-      .limit(20)
-      .get();
-    return { records: data };
-  } catch (e) {
-    return { records: [] };
-  }
-}
-
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
 
@@ -279,7 +255,7 @@ exports.main = async (event) => {
         console.error('[claimProfileBonus] failed:', e.message);
         return { ok: false, granted: false, reason: 'ERROR' };
       }
-    case 'getRecords': return handleGetRecords(OPENID);
+    // getRecords 已下线：历史改存客户端本地，云端不再留存解读内容
     default:           return { ok: false, code: 'UNKNOWN_ACTION', message: '未知操作' };
   }
 };

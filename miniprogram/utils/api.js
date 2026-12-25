@@ -37,9 +37,4 @@ async function claimProfileBonus(pet) {
   return callAiProxy({ action: 'claimProfileBonus', pet });
 }
 
-/** 拉取历史解读记录 */
-async function getRecords() {
-  return callAiProxy({ action: 'getRecords' });
-}
-
-module.exports = { callFortune, checkUsage, claimProfileBonus, getRecords };
+module.exports = { callFortune, checkUsage, claimProfileBonus };

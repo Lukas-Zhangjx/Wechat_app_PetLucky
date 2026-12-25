@@ -8,19 +8,30 @@ const BASE = 'cloud://cloud1-d1goyubq4d03c7f9e.636c-cloud1-d1goyubq4d03c7f9e-143
 
 // breed_key → rarity → 文件名（不含扩展名）。数组表示该档有多套，随机取一张。
 const PERSONA_MAP = {
+  // 12 个犬种三档齐全。人设全局唯一：同一个职业不在两个犬种下复用，
+  // 否则不同品种抽到同档会撞图，稀有度之外的「这是我家狗的专属形象」就没了。
   corgi: {
+    // 柯基是唯一有随机池的犬种：这 5 个人设虽已分给别的犬种，但柯基版本保留，
+    // 同档随机抽一张，增加复玩变化
     r:   ['corgi_r_wanderer', 'corgi_r_empty', 'corgi_r_moocher', 'corgi_r_scavenger'],
     sr:  ['corgi_sr_office', 'corgi_sr_shopkeeper', 'corgi_sr_courier'],
     ssr: ['corgi_ssr_tycoon'],
   },
-  shiba:        { r: ['shiba_r_empty'],      sr: ['shiba_sr_shopkeeper'] },
-  golden:       { r: ['golden_r_moocher'],                                ssr: ['golden_ssr_royal'] },
-  labrador:     {                            sr: ['labrador_sr_courier'] },
-  poodle:       {                                                         ssr: ['poodle_ssr_star'] },
-  bordercollie: {                                                         ssr: ['bordercollie_ssr_ceo'] },
-  samoyed:      {                            sr: ['samoyed_sr_barista'] },
-  human_m:      {                            sr: ['human_m_sr_office'],   ssr: ['human_m_ssr_redcarpet'] },
-  human_f:      {                            sr: ['human_f_sr_office'],   ssr: ['human_f_ssr_trophy'] },
+  shiba:        { r: ['shiba_r_empty'],              sr: ['shiba_sr_shopkeeper'],       ssr: ['shiba_ssr_master'] },
+  golden:       { r: ['golden_r_moocher'],           sr: ['golden_sr_nurse'],           ssr: ['golden_ssr_royal'] },
+  labrador:     { r: ['labrador_r_scavenger'],       sr: ['labrador_sr_courier'],       ssr: ['labrador_ssr_captain'] },
+  poodle:       { r: ['poodle_r_matchgirl'],         sr: ['poodle_sr_barber'],          ssr: ['poodle_ssr_star'] },
+  pomeranian:   { r: ['pomeranian_r_shelter'],       sr: ['pomeranian_sr_trainer'],     ssr: ['pomeranian_ssr_collector'] },
+  husky:        { r: ['husky_r_laborer'],            sr: ['husky_sr_courier'],          ssr: ['husky_ssr_astronaut'] },
+  bordercollie: { r: ['bordercollie_r_dishwasher'],  sr: ['bordercollie_sr_coder'],     ssr: ['bordercollie_ssr_ceo'] },
+  frenchie:     { r: ['frenchie_r_flyer'],           sr: ['frenchie_sr_guard'],         ssr: ['frenchie_ssr_chef'] },
+  samoyed:      { r: ['samoyed_r_netcafe'],          sr: ['samoyed_sr_barista'],        ssr: ['samoyed_ssr_conductor'] },
+  bichon:       { r: ['bichon_r_driver'],            sr: ['bichon_sr_teacher'],         ssr: ['bichon_ssr_scientist'] },
+  villagedog:   { r: ['villagedog_r_queue'],         sr: ['villagedog_sr_taxi'],        ssr: ['villagedog_ssr_racer'] },
+
+  // 人类组不设 R 档：吐槽自家宠物好笑，吐槽用户自己不好笑
+  human_m:      {                                    sr: ['human_m_sr_office'],         ssr: ['human_m_ssr_redcarpet'] },
+  human_f:      {                                    sr: ['human_f_sr_office'],         ssr: ['human_f_ssr_trophy'] },
 };
 
 // 立绘未覆盖时的兜底：与其给一张没有人设的通用图（看起来像加载失败），
