@@ -17,15 +17,20 @@ const PERSONA_MAP = {
     sr:  ['corgi_sr_office', 'corgi_sr_shopkeeper', 'corgi_sr_courier'],
     ssr: ['corgi_ssr_tycoon'],
   },
-  shiba:        { r: ['shiba_r_empty'],              sr: ['shiba_sr_shopkeeper'],       ssr: ['shiba_ssr_master'] },
+  // 柴犬 R 待补：原 shiba_r_empty 存的其实是 banner 原画（柯基+猫+水晶球），已退役
+  shiba:        {                                    sr: ['shiba_sr_shopkeeper', 'shiba_sr_shopkeeper_b'],
+                                                                                        ssr: ['shiba_ssr_master'] },
   golden:       { r: ['golden_r_moocher'],           sr: ['golden_sr_nurse'],           ssr: ['golden_ssr_royal'] },
   labrador:     { r: ['labrador_r_scavenger'],       sr: ['labrador_sr_courier'],       ssr: ['labrador_ssr_captain'] },
-  poodle:       { r: ['poodle_r_matchgirl'],         sr: ['poodle_sr_barber'],          ssr: ['poodle_ssr_star'] },
+  // 泰迪 SSR 待补：原 poodle_ssr_star 存的是拉布拉多外卖骑手，已改名归位
+  poodle:       { r: ['poodle_r_matchgirl'],         sr: ['poodle_sr_barber'] },
   pomeranian:   { r: ['pomeranian_r_shelter'],       sr: ['pomeranian_sr_trainer'],     ssr: ['pomeranian_ssr_collector'] },
   husky:        { r: ['husky_r_laborer'],            sr: ['husky_sr_courier'],          ssr: ['husky_ssr_astronaut'] },
-  bordercollie: { r: ['bordercollie_r_dishwasher'],  sr: ['bordercollie_sr_coder'],     ssr: ['bordercollie_ssr_ceo'] },
+  // 边牧 SSR 待补：原 bordercollie_ssr_ceo 存的是哈士奇捡破烂，已退役
+  bordercollie: { r: ['bordercollie_r_dishwasher'],  sr: ['bordercollie_sr_coder'] },
   frenchie:     { r: ['frenchie_r_flyer'],           sr: ['frenchie_sr_guard'],         ssr: ['frenchie_ssr_chef'] },
-  samoyed:      { r: ['samoyed_r_netcafe'],          sr: ['samoyed_sr_barista'],        ssr: ['samoyed_ssr_conductor'] },
+  // 萨摩耶 SR 待补：原 samoyed_sr_barista 存的是法斗办公，已退役
+  samoyed:      { r: ['samoyed_r_netcafe'],                                             ssr: ['samoyed_ssr_conductor'] },
   bichon:       { r: ['bichon_r_driver'],            sr: ['bichon_sr_teacher'],         ssr: ['bichon_ssr_scientist'] },
   villagedog:   { r: ['villagedog_r_queue'],         sr: ['villagedog_sr_taxi'],        ssr: ['villagedog_ssr_racer'] },
 
