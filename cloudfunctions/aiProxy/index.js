@@ -10,8 +10,10 @@ const BASE_LIMIT = 1;          // 每日基础额度
 const PROFILE_BONUS = 1;       // 完善宠物档案的一次性加成（每周期一次）
 const LIMIT_ENABLED = true;
 const DEEPSEEK_MODEL = 'deepseek-flash';
-const MAX_TOKENS = 2500;
-const REQUEST_TIMEOUT = 90 * 1000;
+const MAX_TOKENS = 8000;      // 中文 4 段人生阶段很吃 token，2500 会被截断
+// 单次请求超时。解析失败会重试一次，两次加起来必须留在云函数 120s 超时以内，
+// 所以这里不能超过 55s（实测单次 8~36s，留足余量）。
+const REQUEST_TIMEOUT = 55 * 1000;
 
 // ---- 工具 ----
 
@@ -73,11 +75,61 @@ function postDeepSeek(payload) {
   });
 }
 
-/** 从模型回复里抽出 JSON 对象 */
+/**
+ * 从模型回复里抽出 JSON 对象。
+ * 开了 response_format=json_object 后正常情况就是纯 JSON，先直接 parse；
+ * 只有模型违约裹了代码块或前言时才退回正则截取。
+ */
 function extractJson(content) {
-  const match = content && content.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error('返回内容中找不到 JSON');
+  if (!content) throw new Error('模型返回内容为空');
+  try {
+    return JSON.parse(content);
+  } catch (e) { /* 落到下面的截取逻辑 */ }
+
+  const match = content.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('返回内容中找不到 JSON：' + content.slice(0, 150));
   return JSON.parse(match[0]);
+}
+
+/**
+ * 调模型拿一份解读，JSON 解析失败时重试一次。
+ *
+ * 即便开了 response_format=json_object，模型仍有约 1/15 的概率在字符串值里
+ * 吐出没转义的半角双引号，整份结果就废了。失败重试一次把概率压到约 1/200；
+ * 扣次数在成功之后，所以重试不会多扣用户的额度。
+ *
+ * @returns {Promise<object>} 解析后的解读对象
+ */
+async function requestReading(system, userContent) {
+  let lastErr;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const res = await postDeepSeek({
+      model: DEEPSEEK_MODEL,
+      max_tokens: MAX_TOKENS,
+      // 强制 JSON 输出，避免模型裹 markdown 代码块或加前言
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: userContent },
+      ],
+    });
+
+    // 输出被 max_tokens 截断时 JSON 必然残缺，要明确报出来，否则 extractJson
+    // 会匹配到某个嵌套的 } 切出一段残缺 JSON，报成莫名其妙的
+    // 「Expected ',' or ']' after array element」
+    const choice = res?.choices?.[0];
+    if (choice?.finish_reason === 'length') {
+      throw new Error(`模型输出被截断（max_tokens=${MAX_TOKENS} 不够）`);
+    }
+
+    try {
+      return extractJson(choice?.message?.content);
+    } catch (e) {
+      lastErr = e;
+      console.warn(`[fortune] 第 ${attempt} 次 JSON 解析失败：${e.message}`);
+    }
+  }
+  throw lastErr;
 }
 
 // ---- handlers ----
@@ -130,16 +182,7 @@ async function handleFortune(openid, event) {
       ]
     : user;
 
-  const res = await postDeepSeek({
-    model: DEEPSEEK_MODEL,
-    max_tokens: MAX_TOKENS,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: userContent },
-    ],
-  });
-
-  const result = extractJson(res?.choices?.[0]?.message?.content);
+  const result = await requestReading(system, userContent);
 
   // 3. AI 成功后才扣次数
   if (LIMIT_ENABLED) {

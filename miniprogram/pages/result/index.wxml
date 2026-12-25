@@ -32,6 +32,12 @@
     <!-- ===== 命格解读内容 ===== -->
     <block>
 
+      <!-- 用户在选择页点错了类型：已按照片里的真实物种解读，这里顺带点破 -->
+      <view class="species-note" wx:if="{{result.species_note}}">
+        <text class="species-note-icon">👀</text>
+        <text class="species-note-text">{{result.species_note}}</text>
+      </view>
+
       <!-- 性格解读 -->
       <view class="card destiny-card">
         <text class="card-title">🌟 天生性格</text>

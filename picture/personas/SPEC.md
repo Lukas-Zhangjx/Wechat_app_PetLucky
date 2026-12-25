@@ -66,7 +66,18 @@
 
 ## 后续（本轮不做）
 
-猫 12 品种 / 兔 / 仓鼠 —— 狗组跑通整条链路后再补。
+云函数侧的 `breed_key` 枚举已覆盖全部四个物种并实测可正确识别，但 `PERSONA_MAP`
+里只注册了狗组和人形，**猫 / 爬宠 / 小宠目前 100% 落神秘图兜底**。补图时按下面
+的 key 命名，画完上传云存储后在 `miniprogram/utils/persona.js` 注册即可生效：
+
+| 物种 | breed_key 枚举 |
+| --- | --- |
+| 猫 | `ragdoll` `britishshorthair` `americanshorthair` `siamese` `persian` `mainecoon` `scottishfold` `orangetabby` `tuxedo` `calico` `dragonli` `blackcat` |
+| 爬宠 | `turtle` `tortoise` `leopardgecko` `beardeddragon` `chameleon` `snake` `lizard` `pacmanfrog` `axolotl` |
+| 小宠 | `hamster` `rabbit` `chinchilla` `guineapig` `hedgehog` `sugarglider` `ferret` `parrot` `goldfish` |
+
+> 枚举改动要同步 `cloudfunctions/aiProxy/prompts.js` 里四份 schema 的 `breed_key`
+> 字段（四份内容相同，改时一起改）。
 
 ## 产出规格
 
