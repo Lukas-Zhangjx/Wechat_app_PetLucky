@@ -96,14 +96,11 @@
       <button class="btn-secondary retry-btn" bindtap="onRetry">再测一次</button>
       <button class="btn-primary share-btn" open-type="share">💬 转发好友</button>
     </view>
-    <!-- 朋友圈没有可供按钮触发的分享接口（只有 open-type="share" 对应转发给朋友），
-         且「分享到朋友圈」仅安卓微信支持。所以发朋友圈的唯一可行路径是
-         存长图再手动发，这里把这条路写明白，而不是放一个点了没反应的按钮 -->
+    <!-- 朋友圈没有可供按钮触发的分享接口（只有 open-type="share" 对应转发给朋友）。
+         onShareTimeline 只能点亮右上角「···」里那一项，所以这个按钮的作用是
+         把用户的视线引到右上角去；iOS 微信压根不支持该入口，走存图路径 -->
     <view class="action-btns-row2 safe-bottom">
-      <button class="btn-save-img" bindtap="onSaveShareImage" loading="{{savingImage}}">
-        {{savingImage ? '生成中…' : '🌈 存图，晒到朋友圈'}}
-      </button>
-      <text class="share-tip">图片存进相册后，去朋友圈发出来就行～</text>
+      <button class="btn-save-img" bindtap="onShowTimelineGuide">🌈 分享到朋友圈</button>
     </view>
     <text class="result-disclaimer">✦ AI 生成内容，仅供娱乐，请勿过度解读 ✦</text>
 
@@ -111,6 +108,27 @@
     <view class="result-feedback">
       <button class="result-feedback-btn" open-type="feedback">算得不准？吐槽一下 →</button>
     </view>
+
+  <!-- 朋友圈指引遮罩：箭头指向右上角「···」 -->
+  <view class="tl-mask" wx:if="{{showTimelineGuide}}" bindtap="onHideTimelineGuide" catchtouchmove="noop">
+    <block wx:if="{{timelineSupported}}">
+      <image class="tl-arrow" src="/images/arrow.png" mode="aspectFit"></image>
+      <view class="tl-word">
+        <text class="tl-word-main">点右上角「···」</text>
+        <text class="tl-word-sub">选「分享到朋友圈」就好啦</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="tl-word tl-word--ios">
+        <text class="tl-word-main">iOS 微信不支持</text>
+        <text class="tl-word-sub">小程序直接发朋友圈～{{'\n'}}帮你存张图，去朋友圈发出来一样好看</text>
+        <button class="tl-ios-btn" catchtap="onSaveShareImage" loading="{{savingImage}}">
+          {{savingImage ? '生成中…' : '📸 存图到相册'}}
+        </button>
+      </view>
+    </block>
+    <text class="tl-close">轻触任意处关闭</text>
+  </view>
 
   <!-- 隐藏 Canvas，用于绘制分享卡片 -->
   <canvas

@@ -29,6 +29,10 @@ Page({
     petName: '',
     petEmoji: '🐾',
     petImg: '',
+    showTimelineGuide: false,
+    // iOS 微信不支持小程序分享到朋友圈，「···」里压根没有这一项，
+    // 指引过去只会让用户扑空，所以按平台分流
+    timelineSupported: true,
     personaImg: '',
     personaMystery: false,
     personaLine: '',
@@ -39,6 +43,9 @@ Page({
 
   onLoad() {
     getApp().loadFont();
+    // devtools 当作支持，方便在模拟器里核对指引样式
+    const platform = (wx.getSystemInfoSync() || {}).platform;
+    this.setData({ timelineSupported: platform !== 'ios' });
     const app = getApp();
     const payload = app.globalData.lastResult;
     if (!payload) {
@@ -62,6 +69,18 @@ Page({
       heroClass: HERO_CLASS[result.rarity] || 'fortune-hero--r',
     });
   },
+
+  /** 朋友圈没有可按钮触发的接口，只能把用户引到右上角「···」 */
+  onShowTimelineGuide() {
+    this.setData({ showTimelineGuide: true });
+  },
+
+  onHideTimelineGuide() {
+    this.setData({ showTimelineGuide: false });
+  },
+
+  /** 遮罩上用，阻止滚动穿透 */
+  noop() {},
 
   onRetry() {
     wx.navigateBack();

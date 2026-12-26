@@ -308,12 +308,79 @@
   box-shadow: 0 4rpx 16rpx rgba(155,114,212,0.35);
 }
 .btn-save-img::after { border: none; }
-.share-tip {
-  display: block;
-  margin-top: 14rpx;
+
+/* ---- 朋友圈指引遮罩 ---- */
+/* 箭头要落在右上角胶囊按钮下方，所以整体靠上、靠右对齐 */
+.tl-mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  /* 压得够暗，文字才跳得出来——0.72 时底下的立绘仍然抢眼 */
+  background: rgba(26, 18, 10, 0.86);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 24rpx 28rpx 0 0;
+}
+.tl-arrow {
+  width: 240rpx;
+  height: 240rpx;
+  margin-right: 8rpx;
+  animation: tlNudge 1.4s ease-in-out infinite;
+}
+/* 轻微朝右上角点动，强化「看这里」 */
+@keyframes tlNudge {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(12rpx, -12rpx); }
+}
+/* 文字给一层半透明深色衬底，避免压在立绘上读不清 */
+.tl-word {
+  margin-top: 8rpx;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 24rpx 28rpx;
+  border-radius: 24rpx;
+}
+.tl-word-main {
+  font-size: 42rpx;
+  font-weight: bold;
+  color: #FFE9BE;
+  letter-spacing: 2rpx;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.6);
+}
+.tl-word-sub {
+  font-size: 27rpx;
+  color: #F0DFC6;
+  line-height: 1.7;
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.5);
+}
+/* iOS 不支持该入口，文案居中展示并给出存图替代方案 */
+.tl-word--ios {
+  align-self: center;
+  align-items: center;
   text-align: center;
-  font-size: 22rpx;
-  color: var(--color-text-light);
+  margin-top: 30vh;
+  padding: 0 60rpx;
+}
+.tl-ios-btn {
+  margin-top: 36rpx;
+  background: linear-gradient(135deg, #FFD060, #F5A623);
+  color: #5A3A10;
+  font-size: 30rpx;
+  font-weight: bold;
+  border-radius: 56rpx;
+  padding: 22rpx 56rpx;
+}
+.tl-ios-btn::after { border: none; }
+.tl-close {
+  position: absolute;
+  left: 0; right: 0; bottom: 80rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: rgba(255, 243, 220, 0.6);
 }
 
 /* ---- 早中晚时辰卡 ---- */
