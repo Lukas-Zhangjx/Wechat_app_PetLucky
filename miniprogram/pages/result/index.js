@@ -30,9 +30,6 @@ Page({
     petEmoji: '🐾',
     petImg: '',
     showTimelineGuide: false,
-    // iOS 微信不支持小程序分享到朋友圈，「···」里压根没有这一项，
-    // 指引过去只会让用户扑空，所以按平台分流
-    timelineSupported: true,
     personaImg: '',
     personaMystery: false,
     personaLine: '',
@@ -43,9 +40,6 @@ Page({
 
   onLoad() {
     getApp().loadFont();
-    // devtools 当作支持，方便在模拟器里核对指引样式
-    const platform = (wx.getSystemInfoSync() || {}).platform;
-    this.setData({ timelineSupported: platform !== 'ios' });
     const app = getApp();
     const payload = app.globalData.lastResult;
     if (!payload) {

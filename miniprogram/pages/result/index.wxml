@@ -96,9 +96,9 @@
       <button class="btn-secondary retry-btn" bindtap="onRetry">再测一次</button>
       <button class="btn-primary share-btn" open-type="share">💬 转发好友</button>
     </view>
-    <!-- 朋友圈没有可供按钮触发的分享接口（只有 open-type="share" 对应转发给朋友）。
-         onShareTimeline 只能点亮右上角「···」里那一项，所以这个按钮的作用是
-         把用户的视线引到右上角去；iOS 微信压根不支持该入口，走存图路径 -->
+    <!-- 朋友圈没有可供按钮直接触发的分享接口（只有 open-type="share" 对应
+         转发给朋友）。onShareTimeline 只能点亮右上角「···」里那一项，
+         所以这个按钮的作用是把用户的视线引到右上角去 -->
     <view class="action-btns-row2 safe-bottom">
       <button class="btn-save-img" bindtap="onShowTimelineGuide">🌈 分享到朋友圈</button>
     </view>
@@ -109,24 +109,19 @@
       <button class="result-feedback-btn" open-type="feedback">算得不准？吐槽一下 →</button>
     </view>
 
-  <!-- 朋友圈指引遮罩：箭头指向右上角「···」 -->
+  <!-- 朋友圈指引遮罩：箭头指向右上角「···」。
+       小程序没有可供按钮直接触发朋友圈分享的接口——onShareTimeline 只能
+       点亮「···」里那一项，所以这个按钮的作用是把视线引过去 -->
   <view class="tl-mask" wx:if="{{showTimelineGuide}}" bindtap="onHideTimelineGuide" catchtouchmove="noop">
-    <block wx:if="{{timelineSupported}}">
-      <image class="tl-arrow" src="/images/arrow.png" mode="aspectFit"></image>
-      <view class="tl-word">
-        <text class="tl-word-main">点右上角「···」</text>
-        <text class="tl-word-sub">选「分享到朋友圈」就好啦</text>
-      </view>
-    </block>
-    <block wx:else>
-      <view class="tl-word tl-word--ios">
-        <text class="tl-word-main">iOS 微信不支持</text>
-        <text class="tl-word-sub">小程序直接发朋友圈～{{'\n'}}帮你存张图，去朋友圈发出来一样好看</text>
-        <button class="tl-ios-btn" catchtap="onSaveShareImage" loading="{{savingImage}}">
-          {{savingImage ? '生成中…' : '📸 存图到相册'}}
-        </button>
-      </view>
-    </block>
+    <image class="tl-arrow" src="/images/arrow.png" mode="aspectFit"></image>
+    <view class="tl-word">
+      <text class="tl-word-main">点右上角「···」</text>
+      <text class="tl-word-sub">选「分享到朋友圈」就好啦</text>
+    </view>
+    <!-- 次要路径：有人就是想发长图，也给条道 -->
+    <button class="tl-alt-btn" catchtap="onSaveShareImage" loading="{{savingImage}}">
+      {{savingImage ? '生成中…' : '或者，存张图去发 📸'}}
+    </button>
     <text class="tl-close">轻触任意处关闭</text>
   </view>
 

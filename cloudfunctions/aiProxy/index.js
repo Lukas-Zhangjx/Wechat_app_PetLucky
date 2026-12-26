@@ -6,7 +6,7 @@ const { buildPrompts } = require('./prompts');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const BASE_LIMIT = 1;          // 每日基础额度
+const BASE_LIMIT = 20;         // 临时放开用于真机排查，验完改回 1
 const PROFILE_BONUS = 1;       // 完善宠物档案的一次性加成（每周期一次）
 const LIMIT_ENABLED = true;
 const DEEPSEEK_MODEL = 'deepseek-flash';

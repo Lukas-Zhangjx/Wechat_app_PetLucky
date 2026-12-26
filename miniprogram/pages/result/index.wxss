@@ -357,24 +357,19 @@
   line-height: 1.7;
   text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.5);
 }
-/* iOS 不支持该入口，文案居中展示并给出存图替代方案 */
-.tl-word--ios {
+/* 次要路径：存图去发。弱于主指引，但要够得着 */
+.tl-alt-btn {
+  margin-top: 40rpx;
   align-self: center;
-  align-items: center;
-  text-align: center;
-  margin-top: 30vh;
-  padding: 0 60rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2rpx solid rgba(255, 233, 190, 0.45);
+  color: #FFE9BE;
+  font-size: 26rpx;
+  border-radius: 48rpx;
+  padding: 16rpx 44rpx;
+  line-height: 1.5;
 }
-.tl-ios-btn {
-  margin-top: 36rpx;
-  background: linear-gradient(135deg, #FFD060, #F5A623);
-  color: #5A3A10;
-  font-size: 30rpx;
-  font-weight: bold;
-  border-radius: 56rpx;
-  padding: 22rpx 56rpx;
-}
-.tl-ios-btn::after { border: none; }
+.tl-alt-btn::after { border: none; }
 .tl-close {
   position: absolute;
   left: 0; right: 0; bottom: 80rpx;
