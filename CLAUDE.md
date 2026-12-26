@@ -25,8 +25,12 @@ v2.2.3 就是只验了数据层和渲染、没再跑一次真实解读，上传�
 另外两个常跑的自检：
 
 ```bash
+bash scripts/pre-release-check.sh    # 静态扫描：死引用/console/密钥/分享接口/敏感词
 node scripts/check-persona-sync.js   # 提示词人设目录 vs PERSONA_MAP 是否同步
 ```
+
+> 本项目的开发流程已抽成可复用模板，见 `templates/`——新项目直接拷过去改占位符。
+> 其中 `templates/docs/WECHAT-PITFALLS.md` 记录了所有踩过的坑，最值得先读。
 
 > 开发者工具经常不热更新改动，页面会跑旧代码（表现为新加的 data 字段在页面里不存在）。
 > 遇到就 `cli close` 再 `cli auto` 重开，别浪费时间怀疑代码。
