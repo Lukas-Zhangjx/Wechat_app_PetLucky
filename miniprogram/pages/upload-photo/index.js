@@ -11,7 +11,6 @@ Page({
   data: {
     petType: null,
     imagePreview: '',
-    imageBase64: '',
     petName: '',
     petAge: '',
     petGender: '',
@@ -53,9 +52,11 @@ Page({
   async _loadBase64(filePath) {
     try {
       const { base64, tempFilePath } = await this._compressToLimit(filePath);
-      this.setData({ imageBase64: base64, imagePreview: tempFilePath });
+      this._imageBase64 = base64;
+      this.setData({ imagePreview: tempFilePath });
     } catch (e) {
-      this.setData({ imagePreview: '', imageBase64: '' });
+      this._imageBase64 = '';
+      this.setData({ imagePreview: '' });
     }
   },
 
@@ -80,16 +81,39 @@ Page({
 
   // 迭代压缩：最多3轮，每轮降质量，保证 base64 ≤ 200KB
   async _compressToLimit(filePath) {
-    const MAX_B64 = 200 * 1024; // 200KB
-    let src = filePath;
-    for (const quality of [70, 50, 30]) {
-      const res = await wx.compressImage({ src, quality });
-      const base64 = wx.getFileSystemManager().readFileSync(res.tempFilePath, 'base64');
-      if (base64.length <= MAX_B64 || quality === 30) {
-        return { base64, tempFilePath: res.tempFilePath };
+    // wx.compressImage 的 quality 只降画质、不降分辨率。手机原图动辄
+    // 4032x3024，光降画质压不下来——必须同时限制边长，否则 base64 常在
+    // 800KB~2MB，既超 AI 侧的必要体积，也会撞上 setData 单次 1024KB 的硬限制。
+    const MAX_B64 = 200 * 1024;
+    const STEPS = [
+      { width: 1280, quality: 75 },
+      { width: 1024, quality: 65 },
+      { width: 800,  quality: 55 },
+      { width: 640,  quality: 45 },
+    ];
+
+    let last = null;
+    for (const step of STEPS) {
+      let res;
+      try {
+        res = await wx.compressImage({
+          src: filePath,
+          quality: step.quality,
+          compressedWidth: step.width,
+        });
+      } catch (e) {
+        // compressedWidth 需基础库 2.26.0+，低版本回落到只降画质
+        res = await wx.compressImage({ src: filePath, quality: step.quality });
       }
-      src = res.tempFilePath; // 用压缩后的文件继续压
+      const base64 = wx.getFileSystemManager().readFileSync(res.tempFilePath, 'base64');
+      last = { base64, tempFilePath: res.tempFilePath };
+      if (base64.length <= MAX_B64) return last;
     }
+    // 四轮仍超限：宁可明确失败，也不要把超大 base64 塞进 setData
+    if (last && last.base64.length > 1000 * 1024) {
+      throw new Error(`照片压缩后仍有 ${Math.round(last.base64.length / 1024)}KB，请换一张`);
+    }
+    return last;
   },
 
   /** 从相册选 */
@@ -114,7 +138,8 @@ Page({
         wx.showToast({ title: '图片分辨率太低，换一张吧～', icon: 'none' });
         return;
       }
-      this.setData({ imagePreview: tempFilePath, imageBase64: base64 });
+      this._imageBase64 = base64;
+      this.setData({ imagePreview: tempFilePath });
     } catch (e) {
       if (e.errMsg && (e.errMsg.includes('auth') || e.errMsg.includes('authorize'))) {
         wx.showModal({
@@ -123,12 +148,19 @@ Page({
           confirmText: '去设置',
           success: (r) => { if (r.confirm) wx.openSetting(); },
         });
+        return;
+      }
+      // 压缩失败（如照片过大）必须让用户看见，否则会停在没有照片的状态
+      // 却不知道为什么，点「开始解读」只提示「请先上传一张照片」
+      if (e.message) {
+        wx.showToast({ title: e.message, icon: 'none', duration: 2600 });
       }
     }
   },
 
   onRemovePhoto() {
-    this.setData({ imagePreview: '', imageBase64: '' });
+    this._imageBase64 = '';
+    this.setData({ imagePreview: '' });
   },
 
   onNameInput(e) { this.setData({ petName: e.detail.value }); },
@@ -145,7 +177,8 @@ Page({
   onColorInput(e) { this.setData({ petColor: e.detail.value }); },
 
   async onSubmit() {
-    const { imageBase64, petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading } = this.data;
+    const { petName, petGender, petBreed, petColor, petAge, petType, submitDisabled, loading } = this.data;
+    const imageBase64 = this._imageBase64;
     if (submitDisabled || loading) return;
 
     if (!petName || !petName.trim()) {
