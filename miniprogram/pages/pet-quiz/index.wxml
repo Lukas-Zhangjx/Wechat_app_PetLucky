@@ -123,7 +123,7 @@
   <block wx:else>
 
     <view class="finish-wrap">
-      <text class="finish-emoji">🔮</text>
+      <image class="finish-img" src="/images/sage.png" mode="aspectFit"></image>
       <text class="finish-title">本仙已掌握关键情报！</text>
       <text class="finish-sub">{{petName || 'TA'}}的性格已被本仙看穿七七八八……</text>
 

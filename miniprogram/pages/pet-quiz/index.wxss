@@ -130,7 +130,13 @@
   gap: 20rpx;
   padding-top: 40rpx;
 }
-.finish-emoji { font-size: 96rpx; animation: floatBounce 2s ease-in-out infinite; }
+/* 喵仙道人立绘：替掉原来的 🔮 系统 emoji——emoji 由系统字体渲染，
+   和全站手绘水彩风格对不上，在米色底上尤其突兀 */
+.finish-img {
+  width: 220rpx;
+  height: 220rpx;
+  animation: floatBounce 2s ease-in-out infinite;
+}
 .finish-title {
   font-size: 44rpx;
   font-weight: bold;
