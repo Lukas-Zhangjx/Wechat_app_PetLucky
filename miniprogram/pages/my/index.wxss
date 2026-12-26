@@ -167,7 +167,7 @@
   text-align: center;
 }
 
-/* ──────── 算命记录 ──────── */
+/* ──────── 解读记录 ──────── */
 .records-scroll { height: 56vh; }
 .records-list { padding: 0 40rpx; display: flex; flex-direction: column; gap: 16rpx; }
 

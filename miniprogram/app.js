@@ -27,7 +27,7 @@ App({
 
   globalData: {
     // 发布版本号，与 CHANGELOG.md 和微信后台上传版本保持一致
-    version: '2.2.4',
+    version: '2.2.5',
     lastResult: null,
     petInfo: null,
     quizAnswers: null,
