@@ -1,64 +1,59 @@
-const STAGE_TEXTS = {
-  1: {
-    dog: [
-      '喵仙道人皱眉审视中…… 📜',
-      '本仙勉为其难，鼻纹解码中……',
-      '唉，又一条狗……命格推演中……',
-      '本仙正在查阅犬族性格档案 📖',
-      '星象运算中，这条狗的命还挺复杂……',
-    ],
-    cat: [
-      '喵仙道人正在认真审阅同族命格…… ✨',
-      '肉垫纹路解码中，颇为有趣…… 🐾',
-      '本仙凝神观星，命格即将揭晓…… 🌙',
-      '猫族性格推演中，稍待片刻…… ⭐',
-      '感应宇宙波动中……此猫颇具灵气……',
-    ],
-    reptile: [
-      '喵仙道人侧耳倾听耳朵的秘密…… 🌿',
-      '耳朵运势解读中，林间之风已感应……',
-      '本仙翻阅鳞族古籍…… 🌙',
-      '月光运势推算中，请稍候……',
-      '清风命格即将揭晓……',
-    ],
-    small: [
-      '喵仙道人正在扩展性格数据库…… 📜',
-      '本仙第一次见到如此……独特的物种……',
-      '神秘命格推演中，越算越惊奇…… ✨',
-      '宇宙小生灵的命格解码中…… ⭐',
-      '本仙凝神感应中……此物种颇为有趣……',
-    ],
-    default: [
-      '喵仙道人正在仔细端详…… 📜',
-      '性格档案翻阅中……',
-      '星象推演中，宇宙正在计算…… 🌙',
-      '命格数据库连接中…… ⭐',
-      '毛孩子的秘密即将揭晓…… 🐾',
-    ],
-  },
-  2: [
-    '命格初现！本仙颇感惊喜…… 🔮',
-    '好一个命格！本仙已心中有数……',
-    '此子命格，果然不凡…… ✨',
-    '算完了！喵仙道人满意点头……',
-    '命运已定，宇宙正在确认中…… 🌙',
+// 解读等待动画。
+//
+// 两个阶段都对应真实发生的事：先看图、再推演性格，一次 AI 调用内完成。
+// 刻意不做第三个「绘制插画」阶段——立绘是按 breed_key + rarity 从固定图库
+// 取的，并不为单个用户生成。谎称「正在为你的宠物作画」只会让用户在看到
+// 品种通用立绘时产生落差。
+//
+// 也不做百分比进度条：没有可读的真实进度，假进度条走到 92% 卡住更难看。
+
+const PHASE_SWITCH_SEC = 8;   // 看图 → 推演 的切换时间
+const TEXT_ROTATE_SEC = 3;    // 文案轮换间隔
+
+const TITLES = ['本仙正在端详……', '性格推演中……'];
+
+// 阶段一：看照片。文案要贴住「正在看图」这件真事
+const LOOK_TEXTS = {
+  dog: [
+    '喵仙道人眯眼打量这张照片……',
+    '这条狗的眼神，有点东西……',
+    '毛色、体态、表情，一样样过……',
+    '本仙勉为其难，认真看狗中……',
   ],
-  3: [
-    'AI画师正在挥毫泼墨…… 🎨',
-    '颜料备好，笔触正在运行中……',
-    '插画品控中，本仙盯着画师…… 👁',
-    '画师：我在认真画！别催！',
-    '精细描绘中，细节决定命格…… ✨',
-    '快好了快好了……再等一下…… 🖌️',
-    '宇宙级别的画师不好催，再稍等…… 🌙',
-    '你的宠物太可爱，画师画了又改…… 😅',
-    '本仙保证：马上就好，绝不跑路…… ⭐',
+  cat: [
+    '喵仙道人审视同族，格外挑剔……',
+    '这花纹，这坐姿，本仙看懂了……',
+    '猫看猫，一眼就知道几斤几两……',
+    '端详中……此猫似乎在反过来打量本仙……',
+  ],
+  reptile: [
+    '喵仙道人隔着玻璃观察鳞片……',
+    '冷血归冷血，神态骗不了人……',
+    '本仙翻阅鳞族图鉴比对中……',
+    '这位朋友一动不动，倒是好观察……',
+  ],
+  small: [
+    '喵仙道人凑近了看这个小不点……',
+    '小是小了点，气场不小……',
+    '本仙正在辨认这是何方神圣……',
+    '腮帮、爪子、毛色，逐一记录……',
+  ],
+  default: [
+    '喵仙道人仔细端详照片中……',
+    '毛色、体态、神情，一样样过……',
+    '本仙看得很认真，别催……',
   ],
 };
 
-const PAINT_EMOJIS = ['🖼️', '✏️', '🎨', '🖌️', '⭐'];
-
-const STAGE_TITLES = ['命格推演中', '命格已定！', '专属插画绘制中'];
+// 阶段二：推演性格
+const THINK_TEXTS = [
+  '性格脉络正在成形……',
+  '好一个性子，本仙心中有数了……',
+  '把测试答案和照片对上了……',
+  '命格初现，本仙颇感有趣……',
+  '措辞斟酌中，要毒舌也要准……',
+  '快了快了，本仙在想一个好梗……',
+];
 
 Component({
   properties: {
@@ -67,102 +62,54 @@ Component({
   },
 
   data: {
-    stage: 1,
-    stageTitle: '命格推演中',
-    currentText: '喵仙道人仔细端详中……',
-    textIndex: 0,
+    title: TITLES[0],
+    currentText: '',
     elapsedSec: 0,
-    paintProgress: 5,
-    paintEmoji: '🖼️',
-    paintEmojiIdx: 0,
   },
 
   observers: {
     visible(val) {
-      if (val) {
-        this._reset();
-        this._startAll();
-      } else {
-        this._stopAll();
-      }
+      if (val) this._start();
+      else this._stop();
     },
   },
 
   lifetimes: {
-    detached() { this._stopAll(); },
+    detached() { this._stop(); },
   },
 
   methods: {
-    _reset() {
-      this.setData({
-        stage: 1,
-        stageTitle: STAGE_TITLES[0],
-        textIndex: 0,
-        elapsedSec: 0,
-        paintProgress: 5,
-        paintEmojiIdx: 0,
-        paintEmoji: PAINT_EMOJIS[0],
-      });
+    _start() {
+      this._stop();
+      const pool = LOOK_TEXTS[this.properties.petType] || LOOK_TEXTS.default;
       this._startedAt = Date.now();
-    },
+      this._textIndex = 0;
+      this.setData({ title: TITLES[0], currentText: pool[0], elapsedSec: 0 });
 
-    _startAll() {
-      const pet = this.properties.petType || 'default';
-      const s1Texts = STAGE_TEXTS[1][pet] || STAGE_TEXTS[1].default;
-
-      // 初始文案
-      this.setData({ currentText: s1Texts[0] });
-
-      // 每秒计时器（更新 elapsedSec + 推进阶段 + 更新文案）
-      this._secTimer = setInterval(() => {
+      this._timer = setInterval(() => {
         const elapsed = Math.floor((Date.now() - this._startedAt) / 1000);
+        const inThinkPhase = elapsed >= PHASE_SWITCH_SEC;
         const updates = { elapsedSec: elapsed };
 
-        // 阶段推进
-        let newStage = this.data.stage;
-        if (elapsed >= 20 && newStage < 3) {
-          newStage = 3;
-          updates.stage = 3;
-          updates.stageTitle = STAGE_TITLES[2];
-        } else if (elapsed >= 8 && newStage < 2) {
-          newStage = 2;
-          updates.stage = 2;
-          updates.stageTitle = STAGE_TITLES[1];
+        if (inThinkPhase && this.data.title !== TITLES[1]) {
+          updates.title = TITLES[1];
+          this._textIndex = 0;
         }
 
-        // 文案轮换（每 3 秒换一条）
-        if (elapsed % 3 === 0) {
-          let pool;
-          if (newStage === 1) pool = s1Texts;
-          else if (newStage === 2) pool = STAGE_TEXTS[2];
-          else pool = STAGE_TEXTS[3];
-
-          const nextIdx = (this.data.textIndex + 1) % pool.length;
-          updates.textIndex = nextIdx;
-          updates.currentText = pool[nextIdx];
-        }
-
-        // 画框进度（阶段3时，每2秒涨一点，最多 92%）
-        if (newStage === 3 && elapsed % 2 === 0) {
-          const progress = Math.min(92, this.data.paintProgress + 3);
-          updates.paintProgress = progress;
-        }
-
-        // 画框 emoji 轮换（每5秒）
-        if (newStage === 3 && elapsed % 5 === 0) {
-          const nextEmojiIdx = (this.data.paintEmojiIdx + 1) % PAINT_EMOJIS.length;
-          updates.paintEmojiIdx = nextEmojiIdx;
-          updates.paintEmoji = PAINT_EMOJIS[nextEmojiIdx];
+        if (elapsed % TEXT_ROTATE_SEC === 0) {
+          const texts = inThinkPhase ? THINK_TEXTS : pool;
+          this._textIndex = (this._textIndex + 1) % texts.length;
+          updates.currentText = texts[this._textIndex];
         }
 
         this.setData(updates);
       }, 1000);
     },
 
-    _stopAll() {
-      if (this._secTimer) {
-        clearInterval(this._secTimer);
-        this._secTimer = null;
+    _stop() {
+      if (this._timer) {
+        clearInterval(this._timer);
+        this._timer = null;
       }
     },
   },
