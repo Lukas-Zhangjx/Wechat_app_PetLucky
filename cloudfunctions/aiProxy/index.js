@@ -15,6 +15,14 @@ const MAX_TOKENS = 8000;      // 中文 4 段人生阶段很吃 token，2500 会
 // 所以这里不能超过 55s（实测单次 8~36s，留足余量）。
 const REQUEST_TIMEOUT = 55 * 1000;
 
+// 入参上限。客户端的 maxlength 只是界面约束，构造请求可以绕过——
+// 实测发 3000 字的宠物名能直接打进 prompt。这些值全部按 token 成本来定：
+// 图片是输入 token 的大头，文本虽小但不设限就等于把成本交给调用方。
+const MAX_NAME = 24;
+const MAX_FIELD = 32;
+const MAX_QUIZ = 10;
+const MAX_IMAGE_B64 = 400 * 1024;   // 客户端压缩后约 190KB，留一倍余量
+
 // ---- 工具 ----
 
 /** 每日额度以 12:00 为界，返回当前周期起始时间戳 */
@@ -144,6 +152,11 @@ async function requestReading(system, userContent) {
   throw lastErr;
 }
 
+/** 截断并去空白；入参一律当不可信处理 */
+function clean(v, max) {
+  return String(v == null ? '' : v).trim().slice(0, max);
+}
+
 // ---- handlers ----
 
 /** 入参：{ remaining } —— 查询当前周期剩余次数 */
@@ -166,10 +179,27 @@ async function handleCheckUsage(openid) {
  * 顺序：校验次数 → 调 AI → 扣次数，确保 AI 失败时不扣次数
  */
 async function handleFortune(openid, event) {
-  const {
-    petType, petName, petAge, petGender, petBreed, petColor,
-    quizAnswers, imageBase64,
-  } = event;
+  const petType   = clean(event.petType, 16);
+  const petName   = clean(event.petName, MAX_NAME);
+  const petAge    = clean(event.petAge, MAX_FIELD);
+  const petGender = clean(event.petGender, 8);
+  const petBreed  = clean(event.petBreed, MAX_FIELD);
+  const petColor  = clean(event.petColor, MAX_FIELD);
+  const imageBase64 = typeof event.imageBase64 === 'string' ? event.imageBase64 : '';
+
+  if (imageBase64.length > MAX_IMAGE_B64) {
+    return { ok: false, code: 'IMAGE_TOO_LARGE',
+             message: `照片过大（${Math.round(imageBase64.length / 1024)}KB），请重新选择` };
+  }
+
+  // 答案来自客户端，条数和每条长度都要掐住，否则会被塞进 prompt 放大成本
+  const quizAnswers = Array.isArray(event.quizAnswers)
+    ? event.quizAnswers.slice(0, MAX_QUIZ).map((a) => ({
+        q: clean(a && a.q, 40),
+        answer: clean(a && a.answer, 40),
+        trait: clean(a && a.trait, 40),
+      }))
+    : null;
 
   // 1. 先校验额度，不够直接拒绝，不调 AI
   let usageDoc = null;
@@ -225,9 +255,19 @@ async function handleFortune(openid, event) {
  */
 async function handleClaimProfileBonus(openid, event) {
   const pet = event.pet || {};
-  const filled = ['petName', 'petGender', 'petBreed', 'petColor', 'petAge', 'petPhoto']
-    .every(k => String(pet[k] || '').trim() !== '');
-  if (!filled) return { ok: false, granted: false, reason: 'INCOMPLETE' };
+  const KEYS = ['petName', 'petGender', 'petBreed', 'petColor', 'petAge', 'petPhoto'];
+  const vals = KEYS.map(k => clean(pet[k], MAX_FIELD));
+
+  // 注意：档案存在客户端本地，服务端无从核实真伪——这里只能挡住最省事的伪造
+  // （全填单字符、六项填一样的值）。它是激励用的糖，不是安全边界：
+  // 真正兜住成本的是每日额度，这个加成最多让一个人多算一次。
+  const filled = vals.every(v => v !== '');
+  const tooShort = vals.some(v => v.length < 1);
+  const allSame = new Set(vals).size === 1;
+  const photoLooksReal = /[/.]/.test(vals[KEYS.indexOf('petPhoto')]);
+  if (!filled || tooShort || allSame || !photoLooksReal) {
+    return { ok: false, granted: false, reason: 'INCOMPLETE' };
+  }
 
   const doc = await getUsageDoc(openid);
   if (doc?.bonus) {
