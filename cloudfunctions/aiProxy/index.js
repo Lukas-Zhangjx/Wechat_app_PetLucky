@@ -114,19 +114,26 @@ async function requestReading(system, userContent) {
       ],
     });
 
-    // 输出被 max_tokens 截断时 JSON 必然残缺，要明确报出来，否则 extractJson
-    // 会匹配到某个嵌套的 } 切出一段残缺 JSON，报成莫名其妙的
-    // 「Expected ',' or ']' after array element」
     const choice = res?.choices?.[0];
+    const usage = res?.usage || {};
+
+    // deepseek-flash 偶尔会把整个 token 预算烧在内部推理上，返回
+    // finish_reason=length 且 content 为空。这是概率性的，重试一次通常就好，
+    // 所以这里走重试而不是直接抛——早先的实现在这里直接 throw，
+    // 等于放弃了唯一一次自救机会。
     if (choice?.finish_reason === 'length') {
-      throw new Error(`模型输出被截断（max_tokens=${MAX_TOKENS} 不够）`);
+      lastErr = new Error(
+        `模型输出被截断（max_tokens=${MAX_TOKENS}，本次推理 ${usage.completion_tokens_details?.reasoning_tokens ?? '?'} tok）`
+      );
+      console.warn(`[fortune] 第 ${attempt} 次被截断：${lastErr.message}`);
+      continue;
     }
 
     try {
       return extractJson(choice?.message?.content);
     } catch (e) {
       lastErr = e;
-      console.warn(`[fortune] 第 ${attempt} 次 JSON 解析失败：${e.message}`);
+      console.warn(`[fortune] 第 ${attempt} 次解析失败：${e.message}｜finish=${choice?.finish_reason}｜输出 ${usage.completion_tokens ?? '?'} tok`);
     }
   }
   throw lastErr;
@@ -250,8 +257,9 @@ exports.main = async (event) => {
       try {
         return await handleFortune(OPENID, event);
       } catch (e) {
-        console.error('[fortune] failed:', e.message);
-        return { ok: false, code: 'AI_FAILED', message: e.message };
+        // message 会被客户端弹窗展示（截断到 80 字），线上排查全靠它
+        console.error('[fortune] failed:', e && e.message, e && e.stack);
+        return { ok: false, code: 'AI_FAILED', message: (e && e.message) || String(e) };
       }
     case 'checkUsage': return handleCheckUsage(OPENID);
     case 'claimProfileBonus':

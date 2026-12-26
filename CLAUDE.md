@@ -9,6 +9,28 @@
 - **云函数运行时**：必须 `Nodejs20.19`（见 `cloudbaserc.json`）。`wx-server-sdk` 的传递依赖用到了 `WritableStream` 全局对象，Node 16 没有该全局，函数会在加载阶段直接崩成 `145 code exit unexpected` 且不产生任何日志。运行时**无法原地修改**（`tcb config update fn` 会报成功但不生效），改运行时必须 `tcb fn delete` 后重新 `tcb fn deploy`
 - **数据存储**：云数据库（`user_usage`、`fortune_records`）+ 本地 `wx.storage` 缓存
 
+## 发布前必做
+
+**上传任何版本前先跑冒烟测试**，不要只验数据层和页面渲染：
+
+```bash
+# 前置：开发者工具开着本项目且自动化端口已开
+/Applications/wechatwebdevtools.app/Contents/MacOS/cli auto --project /Users/pc/workspace/PetLucky --auto-port 9420
+node scripts/smoke-test.js
+```
+
+覆盖：灵签库与立绘映射、云函数各 action、**真实端到端解读**、五个关键页面能否打开。
+v2.2.3 就是只验了数据层和渲染、没再跑一次真实解读，上传后用户真机一试即报错。
+
+另外两个常跑的自检：
+
+```bash
+node scripts/check-persona-sync.js   # 提示词人设目录 vs PERSONA_MAP 是否同步
+```
+
+> 开发者工具经常不热更新改动，页面会跑旧代码（表现为新加的 data 字段在页面里不存在）。
+> 遇到就 `cli close` 再 `cli auto` 重开，别浪费时间怀疑代码。
+
 ## 目录结构
 ```
 PetLucky/
