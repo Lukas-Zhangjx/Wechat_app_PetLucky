@@ -108,6 +108,11 @@ async function requestReading(system, userContent) {
       max_tokens: MAX_TOKENS,
       // 强制 JSON 输出，避免模型裹 markdown 代码块或加前言
       response_format: { type: 'json_object' },
+      // 关掉模型的内部推理。deepseek-flash 默认开启，实测它占输出 token 的
+      // 一半以上（968 → 422），而这部分用户一个字都看不到，纯烧钱还拖慢响应。
+      // 实测关掉后品种识别、文案质量、JSON 有效性都没有下降，耗时还少 40%。
+      // 等价写法：reasoning_effort: 'none'（OpenAI 兼容口径，换供应商时用那个）
+      thinking: { type: 'disabled' },
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: userContent },
