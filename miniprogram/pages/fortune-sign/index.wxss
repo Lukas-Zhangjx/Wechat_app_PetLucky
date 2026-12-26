@@ -253,3 +253,36 @@
   position: relative;
   z-index: 1;
 }
+
+/* ---- 绑定提示 ---- */
+/* 放在求签按钮上方：这是用户决定要不要去绑定的唯一时机 */
+.bind-tip {
+  margin: 24rpx 0 8rpx;
+  padding: 20rpx 28rpx;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+/* 未绑定：用强调色描边把人引过去 */
+.bind-tip--off {
+  background: rgba(245, 166, 35, 0.10);
+  border: 2rpx dashed var(--color-primary, #F5A623);
+}
+/* 已绑定：弱化成确认信息，不要再抢求签按钮的注意力 */
+.bind-tip--on {
+  background: rgba(109, 191, 106, 0.10);
+  border: 2rpx solid rgba(109, 191, 106, 0.35);
+}
+.bind-tip-main {
+  font-size: 27rpx;
+  font-weight: bold;
+  color: var(--color-text, #3D2C1E);
+}
+.bind-tip-sub {
+  font-size: 22rpx;
+  color: var(--color-text-sub, #9B7A6A);
+  text-align: center;
+  line-height: 1.5;
+}

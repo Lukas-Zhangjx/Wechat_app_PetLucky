@@ -20,6 +20,17 @@
       <text class="unseen-title">今日还未求签</text>
       <text class="unseen-hint">静心诚意，点击下方求签</text>
 
+      <!-- 绑定与否决定抽签池：绑了才会出「宜埋猫砂」这类物种专属签，
+           所以这里要讲清楚，而不是让用户自己发现 -->
+      <view class="bind-tip bind-tip--off" wx:if="{{!boundPet}}" bindtap="onGoBind">
+        <text class="bind-tip-main">⚡ 绑定宠物后更灵</text>
+        <text class="bind-tip-sub">现在抽的是通用签，绑定后会按TA的物种出签 ›</text>
+      </view>
+      <view class="bind-tip bind-tip--on" wx:else>
+        <text class="bind-tip-main">{{boundPet.emoji}} 正在为「{{boundPet.name}}」求签</text>
+        <text class="bind-tip-sub">已按{{boundPet.typeName}}出签</text>
+      </view>
+
       <view
         class="draw-btn {{isDrawing ? 'draw-btn--loading' : ''}}"
         bindtap="onDrawSign"

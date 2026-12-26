@@ -1,4 +1,5 @@
-const { drawFortuneSign } = require('../../utils/fortune');
+const { drawFortuneSign, getPetType } = require('../../utils/fortune');
+const { getPets } = require('../../utils/petProfile');
 
 // 等级 → 卡片class映射
 const GRADE_CLASS = { '大吉': 'grade--daji', '吉': 'grade--ji', '小吉': 'grade--xiaoji' };
@@ -14,11 +15,39 @@ Page({
     cardClass: '',        // 卡片背景 class
     isDrawing: false,     // 求签动画中
     shakeAnim: false,     // 已求签后的触摸动画
+
+    // 绑定的宠物决定能不能抽到物种专属签（见 utils/fortune.js 的分池说明）
+    boundPet: null,       // { name, typeName, emoji, type }
   },
 
   onLoad() {
     getApp().loadFont();
+    this._loadBoundPet();
     this._checkTodaySign();
+  },
+
+  // 档案可能在「我的」页改过，每次回来都重新读
+  onShow() {
+    this._loadBoundPet();
+  },
+
+  /** 取第一只绑定的宠物；没有则为 null，求签时只抽通用池 */
+  _loadBoundPet() {
+    const pets = getPets();
+    if (!pets.length) {
+      this.setData({ boundPet: null });
+      return;
+    }
+    const pet = pets[0];
+    const t = getPetType(pet.type);
+    this.setData({
+      boundPet: { name: pet.petName || t.name, typeName: t.name, emoji: t.emoji, type: pet.type },
+    });
+  },
+
+  /** 去「我的」页绑定宠物 */
+  onGoBind() {
+    wx.switchTab({ url: '/pages/my/index' });
   },
 
   /** 返回今日日期字符串，格式 YYYY-MM-DD */
@@ -56,7 +85,7 @@ Page({
     this.setData({ isDrawing: true });
 
     setTimeout(() => {
-      const { text, grade } = drawFortuneSign();
+      const { text, grade } = drawFortuneSign(this.data.boundPet && this.data.boundPet.type);
       const dateStr = this._getTodayDateStr();
 
       try {
