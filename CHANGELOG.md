@@ -3,7 +3,7 @@
 > 版本号唯一来源：`miniprogram/app.js` 的 `globalData.version`。
 > 发布流程：改该常量 → 更新本文件 → **跑 `node scripts/smoke-test.js`** → 打 tag → 按同一版本号上传。
 
-## [未发布]
+## [v2.2.4] - 2026-12-26
 
 ### 修复
 - **手机原图压不下来，真机上 `setData` 超限导致解读必挂**：`wx.compressImage` 的 `quality` 只降画质、**不降分辨率**，手机原图 4032×3024 压到 quality 30 仍是原分辨率，base64 常在 800KB~2MB；而压缩函数最后一轮 `quality === 30` 是**无条件返回**的，等于上限形同虚设。随后 `setData({ imageBase64 })` 撞上微信单次 1024KB 的硬限制，`imageBase64` 为空或残缺，解读必然失败
