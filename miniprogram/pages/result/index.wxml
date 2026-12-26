@@ -96,10 +96,14 @@
       <button class="btn-secondary retry-btn" bindtap="onRetry">再测一次</button>
       <button class="btn-primary share-btn" open-type="share">💬 转发好友</button>
     </view>
+    <!-- 朋友圈没有可供按钮触发的分享接口（只有 open-type="share" 对应转发给朋友），
+         且「分享到朋友圈」仅安卓微信支持。所以发朋友圈的唯一可行路径是
+         存长图再手动发，这里把这条路写明白，而不是放一个点了没反应的按钮 -->
     <view class="action-btns-row2 safe-bottom">
       <button class="btn-save-img" bindtap="onSaveShareImage" loading="{{savingImage}}">
-        {{savingImage ? '生成中…' : '📸 生成分享图'}}
+        {{savingImage ? '生成中…' : '🌈 存图，晒到朋友圈'}}
       </button>
+      <text class="share-tip">图片存进相册后，去朋友圈发出来就行～</text>
     </view>
     <text class="result-disclaimer">✦ AI 生成内容，仅供娱乐，请勿过度解读 ✦</text>
 

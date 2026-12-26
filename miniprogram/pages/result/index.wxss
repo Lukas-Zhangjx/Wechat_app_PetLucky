@@ -308,6 +308,13 @@
   box-shadow: 0 4rpx 16rpx rgba(155,114,212,0.35);
 }
 .btn-save-img::after { border: none; }
+.share-tip {
+  display: block;
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-text-light);
+}
 
 /* ---- 早中晚时辰卡 ---- */
 .timeline-card { padding: 32rpx 36rpx; }

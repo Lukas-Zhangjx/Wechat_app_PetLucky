@@ -74,7 +74,7 @@ Page({
     try {
       const tempPath = await this._drawShareCard();
       await wx.saveImageToPhotosAlbum({ filePath: tempPath });
-      wx.showToast({ title: '已保存到相册 🎉', icon: 'success', duration: 2000 });
+      wx.showToast({ title: '已存相册，去朋友圈晒吧 🌈', icon: 'none', duration: 2600 });
     } catch (e) {
       if (e && (e.errMsg || '').includes('auth')) {
         wx.showModal({

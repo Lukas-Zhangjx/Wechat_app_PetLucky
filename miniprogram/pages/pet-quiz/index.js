@@ -150,15 +150,6 @@ Page({
     });
   },
 
-  // 测试中途跳过 → 不带答案，正常上传照片
-  onSkip() {
-    const { petType, petName } = this.data;
-    this._savePetInfo();
-    getApp().globalData.quizAnswers = null;
-    wx.navigateTo({
-      url: `/pages/upload-photo/index?type=${petType}&petName=${encodeURIComponent(petName.trim())}`,
-    });
-  },
 
   /** 分享小程序：统一落地到首页 */
   onShareAppMessage() {

@@ -114,14 +114,6 @@
   flex: 1;
 }
 
-/* 跳过 */
-.skip-text {
-  text-align: center;
-  font-size: 24rpx;
-  color: #C8B8A0;
-  text-decoration: underline;
-}
-
 /* 完成页 */
 .finish-wrap {
   display: flex;
@@ -277,13 +269,6 @@
   align-items: center;
   gap: 24rpx;
 }
-.form-skip {
-  font-size: 24rpx;
-  color: #C8B8A0;
-  text-decoration: underline;
-  text-align: center;
-}
-
 /* 已保存宠物快速加载 */
 .saved-pets-header {
   margin-bottom: 14rpx;
