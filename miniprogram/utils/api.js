@@ -18,7 +18,8 @@ async function callAiProxy(data) {
  * @throws {Error} 次数用尽时 error.code 为 'LIMIT_EXCEEDED'
  */
 async function fetchPetLabels(imageBase64) {
-  const result = await callAiProxy({ action: 'fortune', imageBase64 });
+  // client 是协议版本，云函数据此挡住期望旧返回结构的历史版本
+  const result = await callAiProxy({ action: 'fortune', client: 3, imageBase64 });
 
   if (!result || !result.ok) {
     const err = new Error(result?.message || '识别失败');

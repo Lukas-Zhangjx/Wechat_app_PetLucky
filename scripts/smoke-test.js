@@ -83,7 +83,7 @@ async function run() {
       const b64 = fs.readFileSync(path.join(ROOT, 'miniprogram/images', img)).toString('base64');
       const t0 = Date.now();
       // 云函数现在只收照片：名字、问卷等一律不上送（见 cloudfunctions/aiProxy/prompts.js）
-      const r = await call({ action: 'fortune', imageBase64: b64 });
+      const r = await call({ action: 'fortune', client: 3, imageBase64: b64 });
       const secs = ((Date.now() - t0) / 1000).toFixed(1);
       if (!r.ok) { record(`${label} 解读`, 'FAIL', `调用层：${r.err}`); continue; }
       if (!r.result || !r.result.ok) {

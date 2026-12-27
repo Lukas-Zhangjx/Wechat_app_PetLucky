@@ -21,6 +21,8 @@ const REQUEST_TIMEOUT = 55 * 1000;
 // 实测发 3000 字的宠物名能直接打进 prompt。改成只上送照片之后，文本字段
 // 已经不进模型，但 claimProfileBonus 仍要校验档案字段，所以上限保留。
 const MAX_FIELD = 32;
+// 客户端协议版本。3 = 云端只回标签、文案本地组装；低于此值的是旧版小程序。
+const CLIENT_MIN = 3;
 const MAX_IMAGE_B64 = 400 * 1024;   // 客户端压缩后约 190KB，留一倍余量
 
 // ---- 工具 ----
@@ -210,6 +212,13 @@ function normalizeLabels(raw) {
  * 原因见 prompts.js 顶部。宠物名、问卷答案等也不再上送给模型。
  */
 async function handleFortune(openid, event) {
+  // 线上旧版本客户端期望这里返回成品文案（result.result）。改成只回标签之后，
+  // 它会拿到 undefined 并静默退化成「水晶球罢工」的兜底文案，还照扣一次额度。
+  // 所以要求新客户端自报版本，老客户端直接给一句看得懂的提示、不扣次数。
+  if (Number(event.client) < CLIENT_MIN) {
+    return { ok: false, code: 'CLIENT_OUTDATED', message: '小程序已更新，请退出后重新进入' };
+  }
+
   const imageBase64 = typeof event.imageBase64 === 'string' ? event.imageBase64 : '';
 
   if (!imageBase64) {
