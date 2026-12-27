@@ -102,7 +102,7 @@
     <view class="action-btns-row2 safe-bottom">
       <button class="btn-save-img" bindtap="onShowTimelineGuide">🌈 分享到朋友圈</button>
     </view>
-    <text class="result-disclaimer">✦ AI 生成内容，仅供娱乐，请勿过度解读 ✦</text>
+    <text class="result-disclaimer">✦ 娱乐向虚构设定，图个乐，别当真 ✦</text>
 
     <!-- 吐槽入口：结果页是用户最有表达欲的时刻，比藏在「我的」页底部转化高 -->
     <view class="result-feedback">
@@ -120,7 +120,7 @@
     </view>
     <!-- 次要路径：有人就是想发长图，也给条道 -->
     <button class="tl-alt-btn" catchtap="onSaveShareImage" loading="{{savingImage}}">
-      {{savingImage ? '生成中…' : '或者，存张图去发 📸'}}
+      {{savingImage ? '存图中…' : '或者，存张图去发 📸'}}
     </button>
     <text class="tl-close">轻触任意处关闭</text>
   </view>

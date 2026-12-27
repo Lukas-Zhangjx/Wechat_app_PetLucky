@@ -298,7 +298,7 @@ exports.main = async (event) => {
       } catch (e) {
         // message 会被客户端弹窗展示（截断到 80 字），线上排查全靠它
         console.error('[fortune] failed:', e && e.message, e && e.stack);
-        return { ok: false, code: 'AI_FAILED', message: (e && e.message) || String(e) };
+        return { ok: false, code: 'LABEL_FAILED', message: (e && e.message) || String(e) };
       }
     case 'checkUsage': return handleCheckUsage(OPENID);
     case 'claimProfileBonus':

@@ -91,7 +91,7 @@ Page({
           success: (r) => { if (r.confirm) wx.openSetting(); },
         });
       } else {
-        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+        wx.showToast({ title: '存图失败，请重试', icon: 'none' });
       }
     } finally {
       this.setData({ savingImage: false });
