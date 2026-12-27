@@ -43,6 +43,15 @@ async function run() {
   });
   record('立绘映射抽样', holes.length === 0 ? 'PASS' : 'FAIL', holes.join(',') || '无缺口');
 
+  // 文案改为本地组装后，语料就是产品本身，这里只做存在性确认，
+  // 完整校验在 scripts/check-reading-corpus.js
+  const { ARCHETYPE_NAMES } = require(path.join(ROOT, 'miniprogram/utils/reading/archetype.js'));
+  const { PUNCH } = require(path.join(ROOT, 'miniprogram/utils/reading/voice.js'));
+  const archetypes = Object.keys(ARCHETYPE_NAMES);
+  const punchCount = archetypes.reduce((n, a) => n + (PUNCH[a] || []).length, 0);
+  record('文案语料', punchCount >= archetypes.length * 4 ? 'PASS' : 'FAIL',
+    `${archetypes.length} 原型 / ${punchCount} 条速写句`);
+
   // ── 2. 云函数各 action ──────────────────────────────
   console.log('\n[2/4] 云函数');
   const call = (data) => mp.evaluate(function (d) {
@@ -73,20 +82,26 @@ async function run() {
     for (const [label, type, img] of cases) {
       const b64 = fs.readFileSync(path.join(ROOT, 'miniprogram/images', img)).toString('base64');
       const t0 = Date.now();
-      const r = await call({
-        action: 'fortune', petType: type, petName: '冒烟', petAge: '2岁', petGender: 'male',
-        quizAnswers: [{ q: '叫TA时', answer: '抬头看一眼', trait: '独立' }], imageBase64: b64,
-      });
+      // 云函数现在只收照片：名字、问卷等一律不上送（见 cloudfunctions/aiProxy/prompts.js）
+      const r = await call({ action: 'fortune', imageBase64: b64 });
       const secs = ((Date.now() - t0) / 1000).toFixed(1);
       if (!r.ok) { record(`${label} 解读`, 'FAIL', `调用层：${r.err}`); continue; }
       if (!r.result || !r.result.ok) {
         record(`${label} 解读`, 'FAIL', `${r.result && r.result.code}：${r.result && r.result.message}`);
         continue;
       }
-      const f = r.result.result;
-      const persona = pickPersona(f.breed_key, f.rarity);
-      record(`${label} 解读`, 'PASS',
-        `${secs}s breed=${f.breed_key} ${f.rarity} → ${persona.mystery ? '神秘图' : persona.img.split('/').pop()}`);
+      // 真实端到端必须走到「用户看见的那段文字」为止，只验标签等于没验
+      const { composeReading } = require(path.join(ROOT, 'miniprogram/utils/reading/compose.js'));
+      const out = composeReading({
+        tags: r.result.tags,
+        quizAnswers: [{ q: '叫TA时', answer: '抬头看一眼', trait: '独立自主，冷静克制' }],
+        petType: type,
+        seed: 'smoke-' + type,
+      });
+      const broken = !out.character_reading || out.life_stages.length !== 4
+        || out.strengths.length !== 3 || out.obstacles.length !== 3;
+      record(`${label} 解读`, broken ? 'FAIL' : 'PASS',
+        `${secs}s ${r.result.tags.breed_key}/${out.rarity} → ${out.fortune_type}｜${out.character_reading.slice(0, 24)}…`);
     }
   }
 

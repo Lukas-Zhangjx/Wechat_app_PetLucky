@@ -7,20 +7,25 @@ async function callAiProxy(data) {
 }
 
 /**
- * 请求一次性格解读。
- * @param {object} params - petType/petName/petAge/petGender/petBreed/petColor/quizAnswers/imageBase64
- * @returns {Promise<object>} AI 返回的解读结果
+ * 让云端看一眼照片，取回枚举标签。
+ *
+ * 云函数只做图像分类、不生成任何文案（原因见 cloudfunctions/aiProxy/prompts.js）。
+ * 文案由 utils/reading/compose.js 在本地组装，所以除了照片之外不上送任何
+ * 宠物信息——名字、年龄、问卷答案全部留在客户端。
+ *
+ * @param {string} imageBase64 压缩后的照片
+ * @returns {Promise<{breed_key:string, coat:string, pose:string, gaze:string, mouth:string, scene:string}>}
  * @throws {Error} 次数用尽时 error.code 为 'LIMIT_EXCEEDED'
  */
-async function callFortune(params) {
-  const result = await callAiProxy({ action: 'fortune', ...params });
+async function fetchPetLabels(imageBase64) {
+  const result = await callAiProxy({ action: 'fortune', imageBase64 });
 
   if (!result || !result.ok) {
-    const err = new Error(result?.message || '解读失败');
+    const err = new Error(result?.message || '识别失败');
     err.code = result?.code || 'UNKNOWN';
     throw err;
   }
-  return result.result;
+  return result.tags;
 }
 
 /** 查询当日剩余次数 */
@@ -37,4 +42,4 @@ async function claimProfileBonus(pet) {
   return callAiProxy({ action: 'claimProfileBonus', pet });
 }
 
-module.exports = { callFortune, checkUsage, claimProfileBonus };
+module.exports = { fetchPetLabels, checkUsage, claimProfileBonus };

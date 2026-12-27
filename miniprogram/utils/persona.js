@@ -73,7 +73,10 @@ const MYSTERY_LINE = '跳出三界外，不在五行中';
  *
  * @param {string} breedKey - AI 返回的品种枚举，未识别时为 'unknown'
  * @param {string} rarity - 'SSR' | 'SR' | 'R'
- * @returns {{img: string, mystery: boolean, line: string}} mystery 为 true 时页面需展示 line
+ * @returns {{img: string, name: string, mystery: boolean, line: string}}
+ *   name 是选中的立绘文件名（不含扩展名）。文案要按这个名字去
+ *   utils/reading/persona-label.js 取人设中文名，否则柯基这种同档多图的
+ *   品种会出现「文案写上班族、图上画的是快递员」。mystery 为 true 时页面需展示 line
  */
 function pickPersona(breedKey, rarity) {
   const tiers = PERSONA_MAP[breedKey];
@@ -82,13 +85,17 @@ function pickPersona(breedKey, rarity) {
 
   if (candidates && candidates.length) {
     const name = candidates[Math.floor(Math.random() * candidates.length)];
-    return { img: BASE + name + '.jpg', mystery: false, line: '' };
+    return { img: BASE + name + '.jpg', name: name, mystery: false, line: '' };
   }
   // human 档位缺失时回落到它自己的白领形象，不走神秘图
-  if (breedKey === 'human_m') return { img: BASE + 'human_m_sr_office.jpg', mystery: false, line: '' };
-  if (breedKey === 'human_f') return { img: BASE + 'human_f_sr_office.jpg', mystery: false, line: '' };
+  if (breedKey === 'human_m') {
+    return { img: BASE + 'human_m_sr_office.jpg', name: 'human_m_sr_office', mystery: false, line: '' };
+  }
+  if (breedKey === 'human_f') {
+    return { img: BASE + 'human_f_sr_office.jpg', name: 'human_f_sr_office', mystery: false, line: '' };
+  }
 
-  return { img: MYSTERY, mystery: true, line: MYSTERY_LINE };
+  return { img: MYSTERY, name: '', mystery: true, line: MYSTERY_LINE };
 }
 
 module.exports = { pickPersona };

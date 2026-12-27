@@ -101,7 +101,22 @@ else
   ok "未命中"
 fi
 
-say "9. 包体与版本"
+say "9. 文案语料与品种枚举"
+# 文案改为本地组装后，质量不再有模型兜底，语料本身就是产品
+if node scripts/check-reading-corpus.js >/tmp/_corpus.txt 2>&1; then
+  ok "语料自检通过"
+else
+  tail -20 /tmp/_corpus.txt
+  bad "语料自检未通过"
+fi
+if node scripts/check-persona-sync.js >/tmp/_breed.txt 2>&1; then
+  ok "品种枚举三方一致"
+else
+  cat /tmp/_breed.txt
+  bad "品种枚举未同步"
+fi
+
+say "10. 包体与版本"
 printf '  包体: %s\n' "$(du -sh "$MP_DIR" | awk '{print $1}')"
 grep -n "version:" "$MP_DIR/app.js" | head -1 | sed 's/^/  /'
 

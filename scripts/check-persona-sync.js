@@ -1,55 +1,53 @@
-// 校验：云函数提示词里的人设目录(PERSONA_CATALOG) 必须与客户端 PERSONA_MAP 一致。
+// 校验：品种枚举三方同步。
 //
-// 两边一旦不同步，AI 会照着目录里的人设写文案，页面却按 PERSONA_MAP 取图，
-// 结果就是文案讲护士、图上是国王。改动任一侧后跑一次：
-//   node scripts/check-persona-sync.js
+// 改成「AI 只打标签、文案本地拼」之后，提示词里不再有人设目录（模型压根
+// 不知道人设的存在），但品种枚举仍然横跨三处，任一处漏改都会悄悄降级：
+//
+//   cloudfunctions/aiProxy/prompts.js  BREEDS        ← 模型能返回的品种
+//   miniprogram/utils/persona.js       PERSONA_MAP   ← 有立绘的品种
+//   miniprogram/utils/reading/index.js BREED_SPECIES ← 品种属于哪个物种
+//
+// 漏在 prompts 里 → 模型永远不会返回这个品种，立绘白做；
+// 漏在 PERSONA_MAP 里 → 识别出来了却只能显示神秘图；
+// 漏在 BREED_SPECIES 里 → 物种乌龙提示判不出来，选猫传狗也不会被点破。
+//
+// 用法：node scripts/check-persona-sync.js
 
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const { pickPersona } = require(path.join(ROOT, 'miniprogram/utils/persona.js'));
+const { BREEDS } = require(path.join(ROOT, 'cloudfunctions/aiProxy/prompts.js'));
+const { BREED_SPECIES } = require(path.join(ROOT, 'miniprogram/utils/reading/index.js'));
 
-const promptsSrc = fs.readFileSync(path.join(ROOT, 'cloudfunctions/aiProxy/prompts.js'), 'utf8');
-const block = promptsSrc.match(/const PERSONA_CATALOG = `([\s\S]*?)`;/);
-if (!block) {
-  console.error('✗ prompts.js 里找不到 PERSONA_CATALOG');
+// PERSONA_MAP 没有导出，直接从源码取键，免得为了测试去改生产代码的导出面
+const personaSrc = fs.readFileSync(path.join(ROOT, 'miniprogram/utils/persona.js'), 'utf8');
+const mapBlock = personaSrc.match(/const PERSONA_MAP = \{([\s\S]*?)\n\};/);
+if (!mapBlock) {
+  console.error('✗ persona.js 里找不到 PERSONA_MAP');
   process.exit(1);
 }
+// 只取顶层键（行首两个空格 + 键名 + 冒号）
+const mapBreeds = [...mapBlock[1].matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]);
 
-// 目录格式：`狗 corgi柯基:R流浪/SR上班族/SSR暴发户；shiba柴犬:...`
-const catalog = {};
-block[1].split('\n').forEach((line) => {
-  line.replace(/^[^ ]+ /, '').split('；').forEach((entry) => {
-    const m = entry.match(/^([a-z_]+)[^:]*:(.+)$/);
-    if (!m) return;
-    catalog[m[1]] = m[2].split('/').map((x) => x.match(/^(SSR|SR|R)/)[1].toLowerCase());
-  });
-});
+const promptSet = new Set(BREEDS);
+const mapSet = new Set(mapBreeds);
+const speciesSet = new Set(Object.keys(BREED_SPECIES));
 
 let bad = 0;
+const diff = (label, a, b) => {
+  const missing = [...a].filter((x) => !b.has(x));
+  if (missing.length) { console.log(`  ✗ ${label}: ${missing.join('、')}`); bad++; }
+};
 
-// 目录列了，但客户端没有对应立绘 → AI 会写一个根本展示不出来的人设
-Object.entries(catalog).forEach(([breed, tiers]) => {
-  tiers.forEach((tier) => {
-    if (pickPersona(breed, tier).mystery) {
-      console.log(`  目录有、立绘无: ${breed} ${tier.toUpperCase()}`);
-      bad++;
-    }
-  });
-});
-
-// 客户端有立绘，但目录没列 → AI 永远不会写到这个人设，图白做了
-const personaSrc = fs.readFileSync(path.join(ROOT, 'miniprogram/utils/persona.js'), 'utf8');
-[...personaSrc.matchAll(/^ {2}([a-z_0-9]+):\s*\{/gm)].map((m) => m[1]).forEach((breed) => {
-  if (!catalog[breed]) {
-    console.log(`  立绘有、目录漏: ${breed}`);
-    bad++;
-  }
-});
+console.log('品种枚举三方比对：');
+diff('提示词有、立绘无（识别出来只能显示神秘图）', promptSet, mapSet);
+diff('立绘有、提示词无（模型永远不会返回它，立绘白做）', mapSet, promptSet);
+diff('提示词有、物种表无（物种乌龙判不出来）', promptSet, speciesSet);
+diff('物种表有、提示词无', speciesSet, promptSet);
 
 if (bad) {
-  console.log(`✗ ${bad} 处不一致`);
+  console.log('\n品种枚举未同步，修完再发。');
   process.exit(1);
 }
-console.log(`✓ 目录 ${Object.keys(catalog).length} 个品种与 PERSONA_MAP 完全一致`);
+console.log(`  ✓ ${BREEDS.length} 个品种三方一致`);
