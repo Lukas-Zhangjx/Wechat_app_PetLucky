@@ -76,4 +76,35 @@ function buildLabelPrompt() {
   return { system: SYSTEM, user: USER };
 }
 
-module.exports = { buildLabelPrompt, BREEDS, ENUMS };
+// 枚举白名单兜底值。模型偶尔会吐出不在枚举里的值（拼写变体、英文同义词），
+// 落不到语料上页面就会退化成兜底文案，所以在服务端先归一化。
+//
+// 放在 prompts.js 而不是 index.js，是因为这里就是枚举的定义处——两边分开
+// 迟早会不同步；而且本文件不依赖 wx-server-sdk，可以直接 node 起来测。
+const ENUM_FALLBACK = { coat: 'mixed', pose: 'lie_down', gaze: 'straight', mouth: 'closed', scene: 'other' };
+
+/**
+ * 把模型返回的标签收进枚举内。
+ * 不在白名单的值一律换成该字段的兜底值，而不是原样透传——
+ * 客户端语料是按枚举键索引的，透传等于让那一栏变空。
+ * @param {object} raw 模型返回的对象
+ * @returns {{breed_key:string, coat:string, pose:string, gaze:string, mouth:string, scene:string}}
+ */
+function normalizeLabels(raw) {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const take = (key) => {
+    const v = String(o[key] == null ? '' : o[key]).trim().toLowerCase();
+    return ENUMS[key].indexOf(v) >= 0 ? v : ENUM_FALLBACK[key];
+  };
+  const breed = String(o.breed_key == null ? '' : o.breed_key).trim().toLowerCase();
+  return {
+    breed_key: BREEDS.indexOf(breed) >= 0 ? breed : 'unknown',
+    coat: take('coat'),
+    pose: take('pose'),
+    gaze: take('gaze'),
+    mouth: take('mouth'),
+    scene: take('scene'),
+  };
+}
+
+module.exports = { buildLabelPrompt, normalizeLabels, BREEDS, ENUMS };

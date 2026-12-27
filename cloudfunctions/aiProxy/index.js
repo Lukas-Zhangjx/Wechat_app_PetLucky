@@ -1,7 +1,7 @@
 const https = require('https');
 const cloud = require('wx-server-sdk');
 const env = require('./env');
-const { buildLabelPrompt, BREEDS, ENUMS } = require('./prompts');
+const { buildLabelPrompt, normalizeLabels } = require('./prompts');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -175,34 +175,6 @@ async function handleCheckUsage(openid) {
   }
 }
 
-// 枚举白名单。模型偶尔会吐出不在枚举里的值（拼写变体、英文同义词），
-// 落不到语料上页面就会退化成兜底文案，所以在服务端先归一化。
-const ENUM_FALLBACK = { coat: 'mixed', pose: 'lie_down', gaze: 'straight', mouth: 'closed', scene: 'other' };
-
-/**
- * 把模型返回的标签收进枚举内。
- * 不在白名单的值一律换成该字段的兜底值，而不是原样透传——
- * 客户端语料是按枚举键索引的，透传等于让那一栏变空。
- * @param {object} raw 模型返回的对象
- * @returns {{breed_key:string, coat:string, pose:string, gaze:string, mouth:string, scene:string}}
- */
-function normalizeLabels(raw) {
-  const o = raw && typeof raw === 'object' ? raw : {};
-  const take = (key) => {
-    const v = String(o[key] == null ? '' : o[key]).trim().toLowerCase();
-    return ENUMS[key].indexOf(v) >= 0 ? v : ENUM_FALLBACK[key];
-  };
-  const breed = String(o.breed_key == null ? '' : o.breed_key).trim().toLowerCase();
-  return {
-    breed_key: BREEDS.indexOf(breed) >= 0 ? breed : 'unknown',
-    coat: take('coat'),
-    pose: take('pose'),
-    gaze: take('gaze'),
-    mouth: take('mouth'),
-    scene: take('scene'),
-  };
-}
-
 /**
  * 入参：{ imageBase64 }（其余字段客户端自己用，这里不再读取）
  * 返回：{ ok: true, tags, remaining } 或 { ok: false, code, message }
@@ -215,7 +187,9 @@ async function handleFortune(openid, event) {
   // 线上旧版本客户端期望这里返回成品文案（result.result）。改成只回标签之后，
   // 它会拿到 undefined 并静默退化成「水晶球罢工」的兜底文案，还照扣一次额度。
   // 所以要求新客户端自报版本，老客户端直接给一句看得懂的提示、不扣次数。
-  if (Number(event.client) < CLIENT_MIN) {
+  // 注意写成「不大于等于」而不是「小于」：字段缺失时 Number(undefined) 是 NaN，
+  // 而 NaN 的任何比较都为 false，写成 < 的话旧客户端会直接穿过去。
+  if (!(Number(event.client) >= CLIENT_MIN)) {
     return { ok: false, code: 'CLIENT_OUTDATED', message: '小程序已更新，请退出后重新进入' };
   }
 
