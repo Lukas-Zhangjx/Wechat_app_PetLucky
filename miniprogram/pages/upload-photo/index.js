@@ -236,7 +236,7 @@ Page({
       }
       // 把真实原因带出来。此前所有失败都只显示「喵仙道人打盹了」，
       // 用户反馈时提供不了任何线索，线上出问题完全没法定位。
-      const reason = e.code === 'AI_FAILED' ? (e.message || '')
+      const reason = e.code === 'LABEL_FAILED' ? (e.message || '')
         : e.errMsg ? e.errMsg
         : (e.message || '');
       const detail = reason ? `\n\n（${String(reason).slice(0, 80)}）` : '';
