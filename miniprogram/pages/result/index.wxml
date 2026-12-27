@@ -22,7 +22,8 @@
         <view class="mystery-badge" wx:if="{{personaMystery}}">{{personaLine}}</view>
       </view>
       <text class="fortune-type">{{result.fortune_type}}</text>
-      <text class="fortune-desc">{{result.character_reading}}</text>
+      <!-- 速写只在下面的「天生性格」卡片里出现一次。这里原本也渲染了同一个
+           字段，整段文字在一屏内重复两遍，截图里一眼就能看出来 -->
       <text class="pet-name-label">✨ {{petName}} ✨</text>
     </view>
 
