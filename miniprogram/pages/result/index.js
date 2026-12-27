@@ -1,26 +1,16 @@
 const { pickPersona } = require('../../utils/persona');
+const { composeReading } = require('../../utils/reading/compose');
 
 /** 稀有度 → badge class 映射 */
 const RARITY_CLASS = { SSR: 'badge--ssr', SR: 'badge--sr', R: 'badge--r' };
 /** 稀有度 → hero 卡片背景 class 映射 */
 const HERO_CLASS = { SSR: 'fortune-hero--ssr', SR: 'fortune-hero--sr', R: 'fortune-hero--r' };
 
-const FALLBACK_RESULT = {
-  rarity: 'R',
-  fortune_type: '剧透未遂·本仙水晶球暂时罢工但TA命格必定不凡型',
-  character_reading: '此子命格深藏，本仙感受到一股"我就是与众不同"的气场扑面而来。剧透不能太多，但有一点可以确定——TA绝对不是普通宠物。',
-  life_stages: [
-    { stage: '幼年期（0-1岁）', title: '懵懂萌新·舔舔一切就是我', reading: '刚来到这个世界，对所有事物充满好奇。见什么咬什么，嗅什么都是宝。与主人的缘分在此阶段迅速升温，主人被萌得失去理智，成为终身铲屎官。' },
-    { stage: '青年期（1-3岁）', title: '热血青春·我是宇宙中心', reading: '命格进入全面爆发期，精力无限，探索欲达到顶峰。会经历第一道坎，但凭借天生魅力总能转危为安。主人对你的爱在此阶段经受考验并得到升华。' },
-    { stage: '壮年期（3-7岁）', title: '人生巅峰·威望如日中天', reading: '命格最稳定的时期。已深谙与主人相处之道，该撒娇时撒娇，该装酷时装酷，把主人拿捏得死死的。社会地位达到顶峰。' },
-    { stage: '晚年期（7岁+）', title: '功成名就·岁月静好型', reading: '命格进入收获期，享受多年积累的宠爱与信任。任务是：好好休息，多晒太阳，偶尔卖个惨让主人心疼。与主人的情感在岁月中愈发深厚。' },
-  ],
-  pop_culture_ref: '整体命格相当于《狮子王》辛巴——天生王者，经历波折，最终走向属于自己的荣耀之巅',
-  obstacles: ['第一坎：幼年期可能经历短暂环境变化，需适应新家', '第二坎：中年期会遇到一次健康小挑战，多注意饮食', '第三坎：晚年需要更多关爱，与主人相处模式会迎来新变化'],
-  strengths: ['天生亲和力爆表，见谁都能迅速拿下', '感知能力超强，主人情绪一变立刻感应', '治愈系光环，存在本身就是一种幸福'],
-  bond_with_owner: '此生与主人缘分天注定，两者相遇是宇宙级别的安排。主人治愈你的孤独，你治愈主人的世界。',
-  fortune_sign: '命途虽未全明，缘分已深种；此生无需问天意，安心做自己便是最好的命格。',
-};
+// 兜底结果：globalData 丢了 result 时用。直接走和正常流程同一套组装逻辑，
+// 字段结构必然一致——手写一份兜底对象的老做法，每次加字段都会漏掉它。
+const FALLBACK_RESULT = composeReading({
+  tags: {}, quizAnswers: [], petType: 'dog', seed: 'fallback',
+});
 
 Page({
   data: {
@@ -48,8 +38,12 @@ Page({
     }
 
     const result = payload.result || FALLBACK_RESULT;
-    // AI 从照片识别出品种后取专属人设立绘，识别不出则回落通用图
-    const persona = pickPersona(result.breed_key, result.rarity);
+    // 立绘在 utils/reading/compose.js 里已经定好并存进了结果，这里直接用。
+    // 重新抽会撞上「文案写上班族、图上画着快递员」——柯基同档有多张立绘。
+    // 没有 persona_img 的是本次改版之前存下的旧记录，仍走原来的抽取逻辑。
+    const persona = result.persona_img
+      ? { img: result.persona_img, mystery: result.persona_mystery, line: result.persona_line }
+      : pickPersona(result.breed_key, result.rarity);
     this.setData({
       result,
       petType: payload.petType || '',

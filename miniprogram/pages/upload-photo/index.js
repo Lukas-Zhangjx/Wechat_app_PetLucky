@@ -1,5 +1,6 @@
 const { getPetType } = require('../../utils/fortune');
-const { callFortune, checkUsage } = require('../../utils/api');
+const { fetchPetLabels, checkUsage } = require('../../utils/api');
+const { composeReading } = require('../../utils/reading/compose');
 const { saveFortuneRecord } = require('../../utils/storage');
 
 // 云函数未响应时的兜底额度，真实值以 checkUsage 返回为准
@@ -189,7 +190,7 @@ Page({
       wx.showToast({ title: '请选择宠物性别', icon: 'none', duration: 2000 });
       return;
     }
-    // 照片是 AI 识别品种、毛色、神态的唯一来源，没有它结果质量断崖式下降
+    // 照片是识别品种、毛色、神态的唯一来源，没有它只剩问卷，结果会很空
     if (!imageBase64) {
       wx.showToast({ title: '请先上传一张照片', icon: 'none', duration: 2000 });
       return;
@@ -197,16 +198,15 @@ Page({
 
     this.setData({ loading: true });
     try {
-      const quizAnswers = getApp().globalData.quizAnswers || null;
-      const result = await callFortune({
-        petType: petType.id,
-        petName: petName.trim(),
-        petAge,
-        petGender,
-        petBreed: petBreed.trim(),
-        petColor: petColor.trim(),
+      const quizAnswers = getApp().globalData.quizAnswers || [];
+      // 云端只回标签，文案在本地拼。种子存进结果里不需要——结果本身就存下来了，
+      // 重新打开历史记录渲染的是同一份文本。
+      const tags = await fetchPetLabels(imageBase64);
+      const result = composeReading({
+        tags,
         quizAnswers,
-        imageBase64,
+        petType: petType.id,
+        seed: Date.now() + ':' + petName.trim(),
       });
 
       saveFortuneRecord({ petType: petType.id, petName, data: result });

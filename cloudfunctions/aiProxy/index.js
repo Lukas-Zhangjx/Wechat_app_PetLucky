@@ -1,7 +1,7 @@
 const https = require('https');
 const cloud = require('wx-server-sdk');
 const env = require('./env');
-const { buildPrompts } = require('./prompts');
+const { buildLabelPrompt, normalizeLabels } = require('./prompts');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -10,17 +10,19 @@ const BASE_LIMIT = 1;          // 每日基础额度
 const PROFILE_BONUS = 1;       // 完善宠物档案的一次性加成（每周期一次）
 const LIMIT_ENABLED = true;
 const DEEPSEEK_MODEL = 'deepseek-flash';
-const MAX_TOKENS = 8000;      // 中文 4 段人生阶段很吃 token，2500 会被截断
+// 只需要吐一个六字段的枚举 JSON，实测输出 40~54 token。给到 300 是为了
+// 容忍模型偶尔先吐一点废话；不再需要早先那 8000（那是生成长文案时代的值）。
+const MAX_TOKENS = 300;
 // 单次请求超时。解析失败会重试一次，两次加起来必须留在云函数 120s 超时以内，
 // 所以这里不能超过 55s（实测单次 8~36s，留足余量）。
 const REQUEST_TIMEOUT = 55 * 1000;
 
 // 入参上限。客户端的 maxlength 只是界面约束，构造请求可以绕过——
-// 实测发 3000 字的宠物名能直接打进 prompt。这些值全部按 token 成本来定：
-// 图片是输入 token 的大头，文本虽小但不设限就等于把成本交给调用方。
-const MAX_NAME = 24;
+// 实测发 3000 字的宠物名能直接打进 prompt。改成只上送照片之后，文本字段
+// 已经不进模型，但 claimProfileBonus 仍要校验档案字段，所以上限保留。
 const MAX_FIELD = 32;
-const MAX_QUIZ = 10;
+// 客户端协议版本。3 = 云端只回标签、文案本地组装；低于此值的是旧版小程序。
+const CLIENT_MIN = 3;
 const MAX_IMAGE_B64 = 400 * 1024;   // 客户端压缩后约 190KB，留一倍余量
 
 // ---- 工具 ----
@@ -100,15 +102,15 @@ function extractJson(content) {
 }
 
 /**
- * 调模型拿一份解读，JSON 解析失败时重试一次。
+ * 调模型拿一份标签，JSON 解析失败时重试一次。
  *
- * 即便开了 response_format=json_object，模型仍有约 1/15 的概率在字符串值里
- * 吐出没转义的半角双引号，整份结果就废了。失败重试一次把概率压到约 1/200；
+ * 枚举输出比早先的长文案稳得多（没有长字符串就没有未转义引号的问题），
+ * 但重试仍然保留：模型偶尔会把预算烧在内部推理上返回空内容。
  * 扣次数在成功之后，所以重试不会多扣用户的额度。
  *
- * @returns {Promise<object>} 解析后的解读对象
+ * @returns {Promise<object>} 解析后的标签对象
  */
-async function requestReading(system, userContent) {
+async function requestLabels(system, userContent) {
   let lastErr;
   for (let attempt = 1; attempt <= 2; attempt++) {
     const res = await postDeepSeek({
@@ -138,7 +140,7 @@ async function requestReading(system, userContent) {
       lastErr = new Error(
         `模型输出被截断（max_tokens=${MAX_TOKENS}，本次推理 ${usage.completion_tokens_details?.reasoning_tokens ?? '?'} tok）`
       );
-      console.warn(`[fortune] 第 ${attempt} 次被截断：${lastErr.message}`);
+      console.warn(`[label] 第 ${attempt} 次被截断：${lastErr.message}`);
       continue;
     }
 
@@ -146,7 +148,7 @@ async function requestReading(system, userContent) {
       return extractJson(choice?.message?.content);
     } catch (e) {
       lastErr = e;
-      console.warn(`[fortune] 第 ${attempt} 次解析失败：${e.message}｜finish=${choice?.finish_reason}｜输出 ${usage.completion_tokens ?? '?'} tok`);
+      console.warn(`[label] 第 ${attempt} 次解析失败：${e.message}｜finish=${choice?.finish_reason}｜输出 ${usage.completion_tokens ?? '?'} tok`);
     }
   }
   throw lastErr;
@@ -174,34 +176,34 @@ async function handleCheckUsage(openid) {
 }
 
 /**
- * 入参：{ petType, petName, petAge, petGender, petBreed, petColor, quizAnswers, imageBase64 }
- * 返回：{ ok: true, result, remaining } 或 { ok: false, code, message }
- * 顺序：校验次数 → 调 AI → 扣次数，确保 AI 失败时不扣次数
+ * 入参：{ imageBase64 }（其余字段客户端自己用，这里不再读取）
+ * 返回：{ ok: true, tags, remaining } 或 { ok: false, code, message }
+ * 顺序：校验次数 → 调模型打标签 → 扣次数，确保失败时不扣次数
+ *
+ * 注意这里**不返回任何文案**。文案全部由客户端 utils/reading/ 本地组装，
+ * 原因见 prompts.js 顶部。宠物名、问卷答案等也不再上送给模型。
  */
 async function handleFortune(openid, event) {
-  const petType   = clean(event.petType, 16);
-  const petName   = clean(event.petName, MAX_NAME);
-  const petAge    = clean(event.petAge, MAX_FIELD);
-  const petGender = clean(event.petGender, 8);
-  const petBreed  = clean(event.petBreed, MAX_FIELD);
-  const petColor  = clean(event.petColor, MAX_FIELD);
+  // 线上旧版本客户端期望这里返回成品文案（result.result）。改成只回标签之后，
+  // 它会拿到 undefined 并静默退化成「水晶球罢工」的兜底文案，还照扣一次额度。
+  // 所以要求新客户端自报版本，老客户端直接给一句看得懂的提示、不扣次数。
+  // 注意写成「不大于等于」而不是「小于」：字段缺失时 Number(undefined) 是 NaN，
+  // 而 NaN 的任何比较都为 false，写成 < 的话旧客户端会直接穿过去。
+  if (!(Number(event.client) >= CLIENT_MIN)) {
+    return { ok: false, code: 'CLIENT_OUTDATED', message: '小程序已更新，请退出后重新进入' };
+  }
+
   const imageBase64 = typeof event.imageBase64 === 'string' ? event.imageBase64 : '';
 
+  if (!imageBase64) {
+    return { ok: false, code: 'PHOTO_REQUIRED', message: '请先上传一张照片' };
+  }
   if (imageBase64.length > MAX_IMAGE_B64) {
     return { ok: false, code: 'IMAGE_TOO_LARGE',
              message: `照片过大（${Math.round(imageBase64.length / 1024)}KB），请重新选择` };
   }
 
-  // 答案来自客户端，条数和每条长度都要掐住，否则会被塞进 prompt 放大成本
-  const quizAnswers = Array.isArray(event.quizAnswers)
-    ? event.quizAnswers.slice(0, MAX_QUIZ).map((a) => ({
-        q: clean(a && a.q, 40),
-        answer: clean(a && a.answer, 40),
-        trait: clean(a && a.trait, 40),
-      }))
-    : null;
-
-  // 1. 先校验额度，不够直接拒绝，不调 AI
+  // 1. 先校验额度，不够直接拒绝，不调模型
   let usageDoc = null;
   if (LIMIT_ENABLED) {
     usageDoc = await getUsageDoc(openid);
@@ -210,23 +212,15 @@ async function handleFortune(openid, event) {
     }
   }
 
-  // 2. 组装 prompt，有照片时走多模态 content 数组
-  const { system, user } = buildPrompts(petType, {
-    petName, petAge, petGender, petBreed, petColor,
-    quizAnswers,
-    hasPhoto: Boolean(imageBase64),
-  });
+  // 2. 看图打标签
+  const { system, user } = buildLabelPrompt();
+  const raw = await requestLabels(system, [
+    { type: 'text', text: user },
+    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
+  ]);
+  const tags = normalizeLabels(raw);
 
-  const userContent = imageBase64
-    ? [
-        { type: 'text', text: user },
-        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
-      ]
-    : user;
-
-  const result = await requestReading(system, userContent);
-
-  // 3. AI 成功后才扣次数
+  // 3. 成功后才扣次数
   if (LIMIT_ENABLED) {
     if (usageDoc) {
       await db.collection('user_usage').doc(usageDoc._id).update({
@@ -244,7 +238,7 @@ async function handleFortune(openid, event) {
   // 额度 user_usage 仍然必须留在云端，否则清缓存即可无限免费调用。
 
   const used = (usageDoc?.count || 0) + 1;
-  return { ok: true, result, remaining: Math.max(0, getEffectiveLimit(usageDoc) - used) };
+  return { ok: true, tags, remaining: Math.max(0, getEffectiveLimit(usageDoc) - used) };
 }
 
 /**
